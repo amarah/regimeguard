@@ -41,9 +41,11 @@ def _latest_spot(ticker) -> float | None:
     if spot is not None and isfinite(spot) and spot > 0:
         return spot
     try:
-        closes = pd.to_numeric(
-            ticker.history(period="1d")["Close"], errors="coerce"
-        ).dropna()
+        history = ticker.history(period="1d")
+    except Exception:
+        return None
+    try:
+        closes = pd.to_numeric(history["Close"], errors="coerce").dropna()
         spot = float(closes.iloc[-1])
     except (AttributeError, IndexError, KeyError, TypeError, ValueError, OverflowError):
         return None

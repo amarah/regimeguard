@@ -68,6 +68,22 @@ def test_invalid_fast_quote_falls_back_to_latest_close(monkeypatch):
     assert result.loc[result.index[0], "spot"] == 100.0
 
 
+def test_failed_spot_fallback_returns_no_candidates(monkeypatch):
+    chain = Mock(side_effect=AssertionError("option chain should not be requested"))
+
+    def unavailable_history(**_):
+        raise RuntimeError("provider unavailable")
+
+    ticker = SimpleNamespace(
+        fast_info={"last_price": "missing"}, history=unavailable_history,
+        options=["2026-12-18"], option_chain=chain,
+    )
+    monkeypatch.setattr(options.yf, "Ticker", lambda _: ticker)
+
+    assert options.fetch_put_chain("TEST").empty
+    chain.assert_not_called()
+
+
 def test_malformed_quotes_are_excluded_from_put_candidates(monkeypatch):
     expiry = (pd.Timestamp.now().normalize()
               + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
