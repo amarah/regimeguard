@@ -57,6 +57,9 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
         z *= scale * np.sqrt((nu - 2) / nu)
 
     paths = (z @ L.T + mu) @ w
+    # These are simple returns for a normalized, long-only, unlevered portfolio.
+    # A simulated day cannot lose more than the portfolio's full equity.
+    paths = np.maximum(paths, -1.0)
     cumulative = np.prod(1 + paths, axis=1) - 1
 
     var = np.percentile(cumulative, (1 - alpha) * 100)
