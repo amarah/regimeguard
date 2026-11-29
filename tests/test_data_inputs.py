@@ -62,3 +62,22 @@ def test_tickers_are_canonicalized_before_download_and_cache(monkeypatch, tmp_pa
     assert data._cache_path(["AAPL"], "5y") in {
         str(path) for path in tmp_path.glob("*.parquet")
     }
+
+
+def test_period_is_trimmed_before_download_and_cache(monkeypatch, tmp_path):
+    prices = pd.DataFrame({"AAPL": [100.0]})
+    download = Mock(return_value=pd.concat({"Close": prices}, axis=1))
+    monkeypatch.setattr(data, "CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(data.yf, "download", download)
+
+    first = data.get_prices(["AAPL"], period=" 5y ")
+    second = data.get_prices(["AAPL"], period="5y")
+
+    pd.testing.assert_frame_equal(first, prices)
+    pd.testing.assert_frame_equal(second, prices)
+    download.assert_called_once_with(
+        ["AAPL"], period="5y", auto_adjust=True, progress=False
+    )
+    assert [path.name for path in tmp_path.glob("*.parquet")] == [
+        data._cache_path(["AAPL"], "5y").rsplit("/", 1)[-1]
+    ]
