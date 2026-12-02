@@ -137,9 +137,9 @@ Portfolio return paths are simulated with a correlated covariance structure. The
 
 Actual portfolio weights are replayed through the configured historical crisis windows and compared with SPY. The report includes total portfolio return, maximum drawdown, SPY return, relative performance, and a simple recovery-time estimate.
 
-### 5. Redundant exposures
+### 5. Linked exposures
 
-Absolute daily-return correlations at or above 0.75 are joined with a union-find structure. This catches clusters where several tickers may effectively represent one portfolio bet.
+Absolute daily-return correlations at or above 0.75 are joined with a union-find structure. A cluster can contain assets that move together or assets that move in opposite directions. Treat it as a prompt to review a shared risk factor, not an automatic claim that every member is redundant. An inverse asset may be an intentional hedge.
 
 ### 6. Options hedging
 

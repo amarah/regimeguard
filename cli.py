@@ -84,7 +84,7 @@ def main():
 
     print("\n🔗 EXPOSURE CLUSTERS")
     for g in clusters:
-        flag = "⚠️ REDUNDANT" if len(g) > 1 else "✓ unique"
+        flag = "⚠️ LINKED" if len(g) > 1 else "✓ unique"
         print(f"   {' + '.join(g)} → {flag}")
 
     pos_vals = dict(zip(sizes["ticker"], sizes["dollars"])) if not sizes.empty else {}

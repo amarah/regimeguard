@@ -18,7 +18,7 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
     risk = {'VaR_95': 0.1, 'CVaR_95': 0.2, 'DaR_95': 0.3, 'prob_loss': 0.4}
     monkeypatch.setattr(cli, 'monte_carlo_cvar', lambda weights: risk)
     stress = Mock(return_value=pd.DataFrame())
-    clusters = Mock(return_value=[['A']])
+    clusters = Mock(return_value=[['A', 'HEDGE']])
     monkeypatch.setattr(cli, 'run_stress_tests', stress)
     monkeypatch.setattr(cli, 'correlation_clusters', clusters)
     cli.main()
@@ -32,5 +32,7 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
         clusters.assert_not_called()
     else:
         assert 'EXPOSURE CLUSTERS' in output
+        assert 'A + HEDGE → ⚠️ LINKED' in output
+        assert 'REDUNDANT' not in output
         stress.assert_called_once_with({'A': 1.0})
         clusters.assert_called_once_with(['A'])
