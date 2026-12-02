@@ -60,7 +60,16 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
                     and _prices_are_valid(cached, tickers)):
                 return cached
 
-    downloaded = yf.download(tickers, period=period, auto_adjust=True, progress=False)
+    try:
+        downloaded = yf.download(
+            tickers, period=period, auto_adjust=True, progress=False
+        )
+    except Exception:
+        # Provider exceptions can contain request details and vary by transport.
+        # Expose one stable message and leave any existing cache untouched.
+        raise ValueError(
+            "Price download failed; the existing cache was not changed. Try again later."
+        ) from None
     try:
         df = downloaded["Close"]
     except (KeyError, TypeError):
