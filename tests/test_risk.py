@@ -47,6 +47,32 @@ def test_mc_cvar_worse_than_var(monkeypatch):
     assert res["prob_loss"] > 0
 
 
+def test_mc_cvar_caps_daily_loss_at_total_equity(monkeypatch):
+    import regimeguard.risk as risk_mod
+
+    prices = pd.DataFrame({"AAPL": [100.0, 90.0, 99.0]})
+    monkeypatch.setattr(risk_mod, "get_prices", lambda *args, **kwargs: prices)
+
+    class ExtremeNegativeRandom:
+        def standard_normal(self, shape):
+            return np.full(shape, -100.0)
+
+    monkeypatch.setattr(
+        risk_mod.np.random, "default_rng", lambda *args, **kwargs: ExtremeNegativeRandom()
+    )
+
+    # The existing drawdown calculation divides by zero after full bankruptcy.
+    # That separate behavior is covered by its own pending change.
+    with pytest.warns(RuntimeWarning, match="invalid value encountered"):
+        result = risk_mod.monte_carlo_cvar(
+            {"AAPL": 1.0}, horizon_days=1, sims=2, student_t=False
+        )
+
+    assert result["CVaR_95"] == 1.0
+    assert result["worst_sim"] == 1.0
+    assert result["median_return"] == -1.0
+
+
 def test_mc_cvar_labels_requested_confidence(monkeypatch):
     import regimeguard.risk as risk_mod
 
