@@ -1,10 +1,21 @@
 """Historical crisis replay against user's actual weights."""
+import math
+
 import numpy as np
 import pandas as pd
 
 from .data import get_prices
 from .config import STRESS_EVENTS
 from .symbols import normalize_weight_map
+
+
+def _recovery_days(drawdown: float, daily_return: float = 0.002) -> int | None:
+    """Estimate compounded positive days needed to regain the prior peak."""
+    if drawdown >= 0:
+        return 0
+    if drawdown <= -1:
+        return None
+    return math.ceil(-math.log1p(drawdown) / math.log1p(daily_return))
 
 
 def run_stress_tests(weights: dict[str, float]) -> pd.DataFrame:
@@ -50,7 +61,7 @@ def run_stress_tests(weights: dict[str, float]) -> pd.DataFrame:
                 "portfolio_max_dd": round(max_dd, 4),
                 "spy_return": round(spy_total, 4),
                 "vs_spy": round(total - spy_total, 4),
-                "days_to_recover_estimate": int(abs(max_dd) / 0.002),
+                "days_to_recover_estimate": _recovery_days(float(max_dd)),
             })
         except KeyError:
             continue

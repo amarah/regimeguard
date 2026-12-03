@@ -18,3 +18,8 @@ def test_first_observed_loss_counts_toward_drawdown(monkeypatch):
     result = stress.run_stress_tests({"A": 1.0})
 
     assert result.loc[0, "portfolio_max_dd"] == -0.2
+    assert result.loc[0, "days_to_recover_estimate"] == 112
+
+
+def test_total_loss_has_no_recovery_estimate():
+    assert stress._recovery_days(-1.0) is None
