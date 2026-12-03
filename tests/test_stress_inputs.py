@@ -29,6 +29,16 @@ def test_invalid_weight_is_rejected_before_downloading(monkeypatch, weight):
         stress.run_stress_tests({"SPY": weight})
 
 
+def test_all_zero_weights_are_rejected_before_downloading(monkeypatch):
+    download = Mock()
+    monkeypatch.setattr(stress, "get_prices", download)
+
+    with pytest.raises(ValueError, match="At least one portfolio weight must be nonzero"):
+        stress.run_stress_tests({"AAPL": 0.0, "MSFT": 0.0})
+
+    download.assert_not_called()
+
+
 
 def test_missing_requested_asset_is_reported_before_event_loop(monkeypatch):
     monkeypatch.setattr(
