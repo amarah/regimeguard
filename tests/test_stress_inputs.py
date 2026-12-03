@@ -18,7 +18,7 @@ def test_empty_portfolio_is_rejected_before_downloading(monkeypatch):
         stress.run_stress_tests({})
 
 
-@pytest.mark.parametrize("weight", [math.nan, math.inf, "missing", None])
+@pytest.mark.parametrize("weight", [math.nan, math.inf, "missing", None, True])
 def test_invalid_weight_is_rejected_before_downloading(monkeypatch, weight):
     monkeypatch.setattr(
         stress, "get_prices",

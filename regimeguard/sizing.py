@@ -50,12 +50,16 @@ def estimate_trade_stats(rets: pd.Series, lookback: int = 126):
 
 def size_positions(tickers: list[str], capital: float,
                    regime_mult: float) -> pd.DataFrame:
+    if isinstance(capital, bool):
+        raise ValueError("Capital must be a positive finite number.")
     try:
         capital = float(capital)
     except (TypeError, ValueError, OverflowError):
         raise ValueError("Capital must be a positive finite number.") from None
     if not np.isfinite(capital) or capital <= 0:
         raise ValueError("Capital must be a positive finite number.")
+    if isinstance(regime_mult, bool):
+        raise ValueError("Regime multiplier must be a nonnegative finite number.")
     try:
         regime_mult = float(regime_mult)
     except (TypeError, ValueError, OverflowError):

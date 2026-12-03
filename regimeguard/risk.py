@@ -19,6 +19,8 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
         raise ValueError("sims must be a positive integer.")
     if not weights:
         raise ValueError("At least one portfolio weight is required.")
+    if any(isinstance(value, bool) for value in weights.values()):
+        raise ValueError("Portfolio weights must be finite numbers.")
     try:
         supplied_weights = np.asarray(list(weights.values()), dtype=float)
     except (TypeError, ValueError):

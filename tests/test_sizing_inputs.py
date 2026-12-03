@@ -38,7 +38,7 @@ def test_trade_stats_rejects_infinite_returns():
         estimate_trade_stats(pd.Series([0.01, float("inf")]))
 
 
-@pytest.mark.parametrize("capital", [0, -1, float("nan"), float("inf"), "bad"])
+@pytest.mark.parametrize("capital", [0, -1, float("nan"), float("inf"), "bad", True])
 def test_invalid_capital_is_rejected_before_download(monkeypatch, capital):
     import regimeguard.sizing as sizing
 
@@ -51,7 +51,7 @@ def test_invalid_capital_is_rejected_before_download(monkeypatch, capital):
     download.assert_not_called()
 
 
-@pytest.mark.parametrize("multiplier", [-0.1, float("nan"), float("inf"), "bad"])
+@pytest.mark.parametrize("multiplier", [-0.1, float("nan"), float("inf"), "bad", True])
 def test_invalid_regime_multiplier_is_rejected_before_download(monkeypatch, multiplier):
     import regimeguard.sizing as sizing
 

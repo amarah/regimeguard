@@ -71,6 +71,7 @@ def test_mc_cvar_rejects_invalid_confidence(alpha):
 @pytest.mark.parametrize("kwargs, message", [
     ({"weights": {}}, "At least one"),
     ({"weights": {"AAPL": float("nan")}}, "finite"),
+    ({"weights": {"AAPL": True}}, "finite"),
     ({"weights": {"AAPL": -1.0}}, "nonnegative"),
     ({"weights": {"AAPL": 1.0, "MSFT": -0.5}}, "nonnegative"),
     ({"weights": {"AAPL": 0.0}}, "nonzero net"),

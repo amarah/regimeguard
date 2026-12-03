@@ -21,6 +21,8 @@ def _recovery_days(drawdown: float, daily_return: float = 0.002) -> int | None:
 def run_stress_tests(weights: dict[str, float]) -> pd.DataFrame:
     if not weights:
         raise ValueError("At least one portfolio weight is required for stress testing.")
+    if any(isinstance(value, bool) for value in weights.values()):
+        raise ValueError("Portfolio weights must be finite numbers.")
     try:
         numeric_weights = pd.Series(weights, dtype=float)
     except (TypeError, ValueError):

@@ -70,12 +70,16 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
                  period: str = "10y", hedge_drag_annual: float = 0.015,
                  use_cached: bool = True) -> dict:
     tickers = normalize_tickers(tickers)
+    if isinstance(capital, bool):
+        raise ValueError("Capital must be a positive finite number.")
     try:
         capital = float(capital)
     except (TypeError, ValueError, OverflowError):
         raise ValueError("Capital must be a positive finite number.") from None
-    if isinstance(capital, bool) or not np.isfinite(capital) or capital <= 0:
+    if not np.isfinite(capital) or capital <= 0:
         raise ValueError("Capital must be a positive finite number.")
+    if isinstance(hedge_drag_annual, bool):
+        raise ValueError("Annual hedge drag must be a nonnegative finite number.")
     try:
         hedge_drag_annual = float(hedge_drag_annual)
     except (TypeError, ValueError, OverflowError):

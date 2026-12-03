@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 
-@pytest.mark.parametrize("capital", [0, -1, float("nan"), float("inf"), "bad"])
+@pytest.mark.parametrize("capital", [0, -1, float("nan"), float("inf"), "bad", True])
 def test_invalid_capital_is_rejected_before_download(monkeypatch, capital):
     import regimeguard.backtest as backtest
 
@@ -18,7 +18,7 @@ def test_invalid_capital_is_rejected_before_download(monkeypatch, capital):
     download.assert_not_called()
 
 
-@pytest.mark.parametrize("drag", [-0.01, float("nan"), float("inf"), "bad"])
+@pytest.mark.parametrize("drag", [-0.01, float("nan"), float("inf"), "bad", True])
 def test_invalid_hedge_drag_is_rejected_before_download(monkeypatch, drag):
     import regimeguard.backtest as backtest
 
