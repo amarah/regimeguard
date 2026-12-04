@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from .symbols import normalize_tickers
+
 
 @dataclass
 class PutCandidate:
@@ -26,6 +28,28 @@ class PutCandidate:
     protection_floor: str
     days_to_expiry: int
     efficiency: float
+
+
+def _normalize_positions(tickers, position_values):
+    """Validate public overlay inputs before making market-data requests."""
+    normalized_tickers = normalize_tickers(tickers)
+    if not isinstance(position_values, dict):
+        raise ValueError("Position values must be supplied as a ticker-to-value mapping.")
+    normalized_values = {}
+    for ticker, value in position_values.items():
+        symbol = normalize_tickers([ticker])[0]
+        if isinstance(value, bool):
+            raise ValueError("Position values must be nonnegative finite numbers.")
+        try:
+            value = float(value)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(
+                "Position values must be nonnegative finite numbers."
+            ) from None
+        if not isfinite(value) or value < 0:
+            raise ValueError("Position values must be nonnegative finite numbers.")
+        normalized_values[symbol] = normalized_values.get(symbol, 0.0) + value
+    return normalized_tickers, normalized_values
 
 
 def _latest_spot(ticker) -> float | None:
@@ -173,6 +197,7 @@ def optimize_hedge(tickers: list[str], position_values: dict[str, float],
             or not isfinite(target_coverage)
             or not 0 <= target_coverage <= 1):
         raise ValueError("target_coverage must be between 0 and 1.")
+    tickers, position_values = _normalize_positions(tickers, position_values)
 
     results = []
     for t in tickers:
@@ -234,6 +259,7 @@ def optimize_collar(tickers: list[str], position_values: dict[str, float],
     if (isinstance(min_floor, bool) or not isinstance(min_floor, Real)
             or not isfinite(min_floor) or not -1 < min_floor < 0):
         raise ValueError("min_floor must be between -1 and 0.")
+    tickers, position_values = _normalize_positions(tickers, position_values)
 
     rows = []
     for t in tickers:
@@ -333,6 +359,7 @@ def build_put_spreads(tickers: list[str], position_values: dict[str, float],
                    or not isfinite(width) or not 0 < width < 1
                    for width in widths)):
         raise ValueError("width_targets must contain values between 0 and 1.")
+    tickers, position_values = _normalize_positions(tickers, position_values)
 
     rows = []
     for t in tickers:
