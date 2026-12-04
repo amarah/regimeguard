@@ -111,7 +111,8 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
         mult = mult.reindex(rets.index).ffill()
         _write_regime_cache(cache_path, source_digest, mult)
 
-    nav = spy_nav = bh_nav = capital
+    nav = spy_nav = capital
+    bh_positions = pd.Series(capital / len(tickers), index=tickers)
     weights = pd.Series(1 / len(tickers), index=tickers)
 
     month_ends = set(rets.groupby([rets.index.year, rets.index.month]).tail(1).index)
@@ -124,10 +125,10 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
         daily_ret = (rets.loc[date] * weights).sum()
         nav *= (1 + daily_ret - daily_hedge_drag)
         spy_nav *= 1 + spy_rets.loc[date]
-        bh_nav *= 1 + rets.loc[date].mean()
+        bh_positions *= 1 + rets.loc[date]
         curves["strategy"].append(nav)
         curves["spy"].append(spy_nav)
-        curves["equal_weight_bh"].append(bh_nav)
+        curves["equal_weight_bh"].append(bh_positions.sum())
 
         if date in month_ends:
             window = rets.loc[:date].iloc[-126:]
