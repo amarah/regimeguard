@@ -43,7 +43,6 @@ def cached_sizes(tickers, capital, mult):
 
 
 regime = cached_regime()
-color = {"RISK-ON": "green", "CHOPPY": "orange", "RISK-OFF": "red"}[regime.label]
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Current Regime", regime.label, f"{regime.probability:.0%} conf.")
@@ -54,11 +53,29 @@ c4.metric("Exposure Guide", f"{regime.position_multiplier:.0%}", "of normal")
 prices = get_prices(tickers + ["SPY"], "5y")
 hist = pd.DataFrame({
     "SPY": prices["SPY"],
-    "regime_code": regime.history.map({"RISK-OFF": 0, "CHOPPY": 1, "RISK-ON": 2}).reindex(prices.index),
+    "regime": regime.history.reindex(prices.index),
 })
 fig = go.Figure()
-fig.add_trace(go.Scatter(x=hist.index, y=hist["SPY"], name="SPY", line=dict(color="black", width=1)))
-fig.add_trace(go.Scatter(x=hist.index, y=hist["regime_code"] * hist["SPY"].max(), fill="tozeroy", mode="none", name="Regime", line=dict(color=color, width=0), opacity=0.15))
+regime_colors = {
+    "RISK-ON": "rgba(22, 163, 74, 0.18)",
+    "CHOPPY": "rgba(245, 158, 11, 0.18)",
+    "RISK-OFF": "rgba(220, 38, 38, 0.18)",
+}
+for label, fillcolor in regime_colors.items():
+    fig.add_trace(go.Scatter(
+        x=hist.index,
+        y=hist["SPY"].where(hist["regime"].eq(label)),
+        fill="tozeroy",
+        fillcolor=fillcolor,
+        mode="none",
+        name=label,
+        connectgaps=False,
+        hoverinfo="skip",
+    ))
+fig.add_trace(go.Scatter(
+    x=hist.index, y=hist["SPY"], name="SPY",
+    line=dict(color="black", width=1),
+))
 fig.update_layout(title="SPY with Regime Shading", height=380)
 st.plotly_chart(fig, use_container_width=True)
 
