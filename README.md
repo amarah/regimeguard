@@ -36,6 +36,7 @@ regimeguard/
 │   ├── risk.py
 │   ├── stress.py
 │   ├── clusters.py
+│   ├── dashboard.py
 │   ├── options.py
 │   ├── skew.py
 │   ├── symbols.py

@@ -35,3 +35,13 @@ def test_dashboard_caches_expire_after_twelve_hours():
         ttl = next(keyword.value for keyword in decorator.keywords
                    if keyword.arg == "ttl")
         assert ast.literal_eval(ttl.left) * ast.literal_eval(ttl.right) == 12 * 3600
+
+
+def test_dashboard_routes_analysis_through_error_boundary():
+    source = APP.read_text()
+    assert "regime = run_or_stop(cached_regime)" in source
+    assert "prices = run_or_stop(get_prices" in source
+    assert "sizes = run_or_stop(" in source
+    assert "risk = run_or_stop(monte_carlo_cvar" in source
+    assert "stress = run_or_stop(run_stress_tests" in source
+    assert "run_or_stop(correlation_clusters" in source
