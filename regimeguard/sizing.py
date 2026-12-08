@@ -72,6 +72,9 @@ def size_positions(tickers: list[str], capital: float,
         raise ValueError("Regime multiplier must be a nonnegative finite number.")
     tickers = normalize_tickers(tickers)
     prices = get_prices(tickers, period="2y")
+    missing = [ticker for ticker in tickers if ticker not in prices.columns]
+    if missing:
+        raise ValueError(f"Missing price data for: {', '.join(missing)}.")
     rows = []
     for t in tickers:
         series = prices[t]
