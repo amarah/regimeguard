@@ -6,6 +6,7 @@ Usage:
 """
 import argparse
 import json
+import math
 
 import pandas as pd
 
@@ -23,10 +24,20 @@ from regimeguard.backtest import run_backtest, print_backtest_report
 from regimeguard.symbols import normalize_tickers
 
 
+def positive_finite(value: str) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise argparse.ArgumentTypeError("must be a positive finite number") from None
+    if not math.isfinite(number) or number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive finite number")
+    return number
+
+
 def main():
     ap = argparse.ArgumentParser(prog="regimeguard")
     ap.add_argument("--tickers", nargs="+", required=True)
-    ap.add_argument("--capital", type=float, default=100_000)
+    ap.add_argument("--capital", type=positive_finite, default=100_000)
     ap.add_argument("--notify", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--hedge", action="store_true", help="protective puts")
