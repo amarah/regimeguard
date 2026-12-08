@@ -38,6 +38,12 @@ def test_trade_stats_rejects_infinite_returns():
         estimate_trade_stats(pd.Series([0.01, float("inf")]))
 
 
+@pytest.mark.parametrize("value", ["0.01", "bad", True, 1 + 2j])
+def test_trade_stats_rejects_nonnumeric_and_boolean_returns(value):
+    with pytest.raises(ValueError, match="finite values"):
+        estimate_trade_stats(pd.Series([0.01, value]))
+
+
 @pytest.mark.parametrize("capital", [0, -1, float("nan"), float("inf"), "bad", True])
 def test_invalid_capital_is_rejected_before_download(monkeypatch, capital):
     import regimeguard.sizing as sizing
