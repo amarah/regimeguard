@@ -49,6 +49,28 @@ def test_unconfigured_channels_make_no_requests(monkeypatch):
     post.assert_not_called()
 
 
+@pytest.mark.parametrize('message', [None, '', '   ', 123])
+def test_invalid_messages_are_rejected_before_requests(monkeypatch, message):
+    post = Mock()
+    monkeypatch.setattr(alerts.requests, 'post', post)
+
+    with pytest.raises(ValueError, match='nonempty string'):
+        alerts.notify_all(message)
+
+    post.assert_not_called()
+
+
+@pytest.mark.parametrize('send', [alerts.send_discord, alerts.send_telegram])
+def test_direct_senders_validate_messages_before_requests(monkeypatch, send):
+    post = Mock()
+    monkeypatch.setattr(alerts.requests, 'post', post)
+
+    with pytest.raises(ValueError, match='nonempty string'):
+        send('  ')
+
+    post.assert_not_called()
+
+
 def test_notify_all_lists_successful_channels(monkeypatch):
     monkeypatch.setattr(alerts.requests, 'post', Mock(return_value=Mock()))
     assert alerts.notify_all('test report') == ['discord', 'telegram']

@@ -8,6 +8,12 @@ class AlertDeliveryError(RuntimeError):
     """Delivery failed; the public error deliberately omits request details."""
 
 
+def _validated_message(message: str) -> str:
+    if not isinstance(message, str) or not message.strip():
+        raise ValueError("Message must be a nonempty string.")
+    return message
+
+
 def _post(channel: str, url: str, payload: dict):
     try:
         response = requests.post(url, json=payload, timeout=10)
@@ -18,6 +24,7 @@ def _post(channel: str, url: str, payload: dict):
 
 
 def send_discord(message: str):
+    message = _validated_message(message)
     if not config.DISCORD_WEBHOOK:
         return False
     _post("Discord", config.DISCORD_WEBHOOK, {"content": message})
@@ -25,6 +32,7 @@ def send_discord(message: str):
 
 
 def send_telegram(message: str):
+    message = _validated_message(message)
     if not (config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID):
         return False
     url = f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}/sendMessage"
@@ -34,6 +42,7 @@ def send_telegram(message: str):
 
 
 def notify_all(message: str):
+    message = _validated_message(message)
     sent = []
     failures = 0
     for send, channel in [(send_discord, "discord"),
