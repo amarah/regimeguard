@@ -46,6 +46,18 @@ def main():
     ap.add_argument("--skew", action="store_true", help="IV skew analysis")
     ap.add_argument("--backtest", action="store_true")
     args = ap.parse_args()
+    if args.json:
+        incompatible = [
+            f"--{name}"
+            for name in ("notify", "hedge", "collar", "spreads", "skew", "backtest")
+            if getattr(args, name)
+        ]
+        if incompatible:
+            ap.error(
+                "--json cannot be combined with "
+                + ", ".join(incompatible)
+                + "; JSON output includes regime, positions, and risk only"
+            )
     args.tickers = normalize_tickers(args.tickers)
 
     _, regime = detect_regime()

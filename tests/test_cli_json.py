@@ -23,6 +23,24 @@ def test_cli_rejects_invalid_capital_before_market_work(monkeypatch, capital):
     regime.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    'flag', ['--notify', '--hedge', '--collar', '--spreads', '--skew', '--backtest'],
+)
+def test_json_rejects_options_it_cannot_report(monkeypatch, capsys, flag):
+    regime = Mock()
+    monkeypatch.setattr(cli, 'detect_regime', regime)
+    monkeypatch.setattr('sys.argv', [
+        'regimeguard', '--tickers', 'AAPL', '--json', flag,
+    ])
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main()
+
+    assert exit_info.value.code == 2
+    assert flag in capsys.readouterr().err
+    regime.assert_not_called()
+
+
 @pytest.mark.parametrize('json_output', [True, False])
 def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
     monkeypatch.setattr('sys.argv', ['regimeguard', '--tickers', 'A'] + (['--json'] if json_output else []))
