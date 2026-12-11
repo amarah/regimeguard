@@ -18,6 +18,12 @@ def test_empty_portfolio_is_rejected_before_downloading(monkeypatch):
         stress.run_stress_tests({})
 
 
+@pytest.mark.parametrize("weights", [None, [1.0], "SPY", (("SPY", 1.0),)])
+def test_stress_requires_a_weight_mapping(weights):
+    with pytest.raises(ValueError, match="supplied as a mapping"):
+        stress.run_stress_tests(weights)
+
+
 @pytest.mark.parametrize("weight", [math.nan, math.inf, "missing", None, True])
 def test_invalid_weight_is_rejected_before_downloading(monkeypatch, weight):
     monkeypatch.setattr(

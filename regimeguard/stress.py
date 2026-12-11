@@ -1,4 +1,5 @@
 """Historical crisis replay against user's actual weights."""
+from collections.abc import Mapping
 import math
 
 import numpy as np
@@ -19,6 +20,8 @@ def _recovery_days(drawdown: float, daily_return: float = 0.002) -> int | None:
 
 
 def run_stress_tests(weights: dict[str, float]) -> pd.DataFrame:
+    if not isinstance(weights, Mapping):
+        raise ValueError("Portfolio weights must be supplied as a mapping.")
     if not weights:
         raise ValueError("At least one portfolio weight is required for stress testing.")
     if any(isinstance(value, bool) for value in weights.values()):

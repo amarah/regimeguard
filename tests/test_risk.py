@@ -86,6 +86,14 @@ def test_mc_cvar_rejects_invalid_simulation_inputs(kwargs, message):
         monte_carlo_cvar(**kwargs)
 
 
+@pytest.mark.parametrize("weights", [None, [1.0], "AAPL", (("AAPL", 1.0),)])
+def test_mc_cvar_requires_a_weight_mapping(weights):
+    from regimeguard.risk import monte_carlo_cvar
+
+    with pytest.raises(ValueError, match="supplied as a mapping"):
+        monte_carlo_cvar(weights)
+
+
 def test_mc_cvar_requires_enough_aligned_returns(monkeypatch):
     import regimeguard.risk as risk_mod
 

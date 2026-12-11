@@ -1,4 +1,5 @@
 """Ticker-symbol normalization shared by user-facing entry points."""
+from collections.abc import Mapping
 
 
 def normalize_tickers(tickers: list[str]) -> list[str]:
@@ -23,6 +24,8 @@ def normalize_tickers(tickers: list[str]) -> list[str]:
 
 def normalize_weight_map(weights: dict[str, float]) -> dict[str, float]:
     """Canonicalize portfolio symbols and combine duplicate entries."""
+    if not isinstance(weights, Mapping):
+        raise ValueError("Portfolio weights must be supplied as a mapping.")
     normalized = {}
     for ticker, weight in weights.items():
         symbol = normalize_tickers([ticker])[0]

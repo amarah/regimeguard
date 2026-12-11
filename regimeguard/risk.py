@@ -1,5 +1,6 @@
 """Monte Carlo VaR/CVaR and Drawdown-at-Risk using fat-tailed Student-t."""
 from numbers import Real
+from collections.abc import Mapping
 
 import numpy as np
 
@@ -17,6 +18,8 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
         raise ValueError("horizon_days must be a positive integer.")
     if not isinstance(sims, int) or isinstance(sims, bool) or sims <= 0:
         raise ValueError("sims must be a positive integer.")
+    if not isinstance(weights, Mapping):
+        raise ValueError("Portfolio weights must be supplied as a mapping.")
     if not weights:
         raise ValueError("At least one portfolio weight is required.")
     if any(isinstance(value, bool) for value in weights.values()):
