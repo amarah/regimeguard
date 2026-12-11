@@ -3,6 +3,8 @@
 
 def normalize_tickers(tickers: list[str]) -> list[str]:
     """Canonicalize symbols and keep the first occurrence of each."""
+    if not isinstance(tickers, list):
+        raise ValueError("Ticker symbols must be supplied as a list.")
     if not tickers:
         raise ValueError("At least one ticker symbol is required.")
     normalized = []

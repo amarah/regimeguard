@@ -19,6 +19,12 @@ def test_empty_ticker_list_is_rejected():
         normalize_tickers([])
 
 
+@pytest.mark.parametrize("tickers", ["AAPL", ("AAPL",), {"AAPL"}, None])
+def test_tickers_must_be_supplied_as_a_list(tickers):
+    with pytest.raises(ValueError, match="supplied as a list"):
+        normalize_tickers(tickers)
+
+
 @pytest.mark.parametrize("ticker", [None, 123, True, object()])
 def test_non_string_ticker_is_rejected_cleanly(ticker):
     with pytest.raises(ValueError, match="must be strings"):
