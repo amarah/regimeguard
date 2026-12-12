@@ -15,14 +15,13 @@ import pandas as pd
 
 from .config import TRADING_DAYS, CACHE_DIR
 from .data import get_prices
-from .regimes import detect_regime
+from .regimes import MULTIPLIERS, _detect_regime_from_prices
 from .symbols import normalize_tickers
 
 
-def _fit_regime_series(spy_rets: pd.Series) -> pd.Series:
-    _, state = detect_regime()
-    mult_map = {"RISK-ON": 1.0, "CHOPPY": 0.6, "RISK-OFF": 0.25}
-    return state.history.map(mult_map)
+def _fit_regime_series(spy_prices: pd.Series) -> pd.Series:
+    _, state = _detect_regime_from_prices(spy_prices.to_frame("SPY"))
+    return state.history.map(MULTIPLIERS)
 
 
 def _backtest_cache_path(tickers: list[str], period: str) -> str:
@@ -107,7 +106,7 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
     mult = (_load_regime_cache(cache_path, source_digest)
             if use_cached else None)
     if mult is None:
-        mult = _fit_regime_series(prices["SPY"].pct_change())
+        mult = _fit_regime_series(prices["SPY"])
         mult = mult.reindex(rets.index).ffill()
         _write_regime_cache(cache_path, source_digest, mult)
 
