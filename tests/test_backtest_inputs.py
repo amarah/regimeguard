@@ -77,3 +77,38 @@ def test_corrupt_regime_cache_is_ignored(tmp_path):
     path.write_bytes(b"not a pickle")
 
     assert backtest._load_regime_cache(str(path), "history") is None
+
+
+@pytest.mark.parametrize(
+    "multipliers",
+    [
+        pd.Series([1.0, 9.0]),
+        pd.Series([1.0, float("inf")]),
+        pd.Series([None, None]),
+        pd.Series([1.0, "bad"]),
+        pd.Series([1.0, 0.6], index=[1, 1]),
+        pd.Series([1.0, 0.6], index=[2, 1]),
+    ],
+)
+def test_invalid_regime_multiplier_cache_is_ignored(tmp_path, multipliers):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    assert backtest._load_regime_cache(path, "history") is None
+
+
+def test_regime_cache_allows_warmup_gaps(tmp_path):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    multipliers = pd.Series(
+        [None, 1.0, 0.6, 0.25],
+        index=pd.date_range("2026-01-01", periods=4),
+    )
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    pd.testing.assert_series_equal(
+        backtest._load_regime_cache(path, "history"), multipliers
+    )

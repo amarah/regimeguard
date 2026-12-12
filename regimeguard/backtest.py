@@ -47,7 +47,18 @@ def _load_regime_cache(path: str, source_digest: str):
             or payload.get("source_digest") != source_digest
             or not isinstance(payload.get("multipliers"), pd.Series)):
         return None
-    return payload["multipliers"]
+    multipliers = payload["multipliers"]
+    numeric = pd.to_numeric(multipliers, errors="coerce")
+    observed = numeric.dropna()
+    invalid_text = multipliers.notna() & numeric.isna()
+    if (invalid_text.any()
+            or observed.empty
+            or not np.isfinite(observed).all()
+            or not observed.isin(MULTIPLIERS.values()).all()
+            or not multipliers.index.is_unique
+            or not multipliers.index.is_monotonic_increasing):
+        return None
+    return numeric
 
 
 def _write_regime_cache(path: str, source_digest: str, multipliers: pd.Series):
