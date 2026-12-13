@@ -44,6 +44,19 @@ def test_invalid_period_is_rejected_before_download(monkeypatch, period):
     download.assert_not_called()
 
 
+@pytest.mark.parametrize("use_cached", [None, 0, 1, "false", [], {}])
+def test_invalid_cache_flag_is_rejected_before_download(monkeypatch, use_cached):
+    import regimeguard.backtest as backtest
+
+    download = Mock()
+    monkeypatch.setattr(backtest, "get_prices", download)
+
+    with pytest.raises(ValueError, match="Cache usage must be true or false"):
+        backtest.run_backtest(["AAPL"], use_cached=use_cached)
+
+    download.assert_not_called()
+
+
 def test_cache_identity_is_unambiguous_and_stays_in_cache_directory(monkeypatch, tmp_path):
     import regimeguard.backtest as backtest
 

@@ -80,6 +80,8 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
                  period: str = "10y", hedge_drag_annual: float = 0.015,
                  use_cached: bool = True) -> dict:
     tickers = normalize_tickers(tickers)
+    if not isinstance(use_cached, bool):
+        raise ValueError("Cache usage must be true or false.")
     if isinstance(capital, bool):
         raise ValueError("Capital must be a positive finite number.")
     try:
