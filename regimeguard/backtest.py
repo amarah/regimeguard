@@ -36,7 +36,8 @@ def _regime_source_digest(spy_prices: pd.Series) -> str:
     return hashlib.sha256(hashed).hexdigest()
 
 
-def _load_regime_cache(path: str, source_digest: str):
+def _load_regime_cache(path: str, source_digest: str,
+                       expected_index: pd.Index | None = None):
     """Return a matching cached series, or None for stale and corrupt caches."""
     try:
         with open(path, "rb") as cache_file:
@@ -56,7 +57,9 @@ def _load_regime_cache(path: str, source_digest: str):
             or not np.isfinite(observed).all()
             or not observed.isin(MULTIPLIERS.values()).all()
             or not multipliers.index.is_unique
-            or not multipliers.index.is_monotonic_increasing):
+            or not multipliers.index.is_monotonic_increasing
+            or (expected_index is not None
+                and not multipliers.index.equals(expected_index))):
         return None
     return numeric
 
@@ -116,7 +119,7 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
     rets = aligned_rets[tickers]
 
     source_digest = _regime_source_digest(prices["SPY"])
-    mult = (_load_regime_cache(cache_path, source_digest)
+    mult = (_load_regime_cache(cache_path, source_digest, rets.index)
             if use_cached else None)
     if mult is None:
         mult = _fit_regime_series(prices["SPY"])

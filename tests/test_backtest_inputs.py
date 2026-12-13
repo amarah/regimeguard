@@ -125,3 +125,17 @@ def test_regime_cache_allows_warmup_gaps(tmp_path):
     pd.testing.assert_series_equal(
         backtest._load_regime_cache(path, "history"), multipliers
     )
+
+
+def test_regime_cache_must_cover_the_backtest_index(tmp_path):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    expected_index = pd.date_range("2026-01-01", periods=3)
+    shifted_index = expected_index + pd.Timedelta(days=1)
+    multipliers = pd.Series([1.0, 0.6, 0.25], index=shifted_index)
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    assert backtest._load_regime_cache(
+        path, "history", expected_index
+    ) is None
