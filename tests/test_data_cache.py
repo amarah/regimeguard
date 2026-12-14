@@ -114,6 +114,46 @@ def test_invalid_download_is_not_cached(monkeypatch, cache, bad_price):
     assert not Path(data._cache_path(['AAPL', 'MSFT'], '5y')).exists()
 
 
+@pytest.mark.parametrize("index", [
+    pd.DatetimeIndex(["2026-01-05", "2026-01-05", "2026-01-07"]),
+    pd.DatetimeIndex(["2026-01-07", "2026-01-06", "2026-01-05"]),
+])
+def test_invalid_cache_index_is_replaced(monkeypatch, cache, index):
+    path = Path(data._cache_path(['AAPL', 'MSFT'], '5y'))
+    invalid = prices()
+    invalid.iloc[1, invalid.columns.get_loc('MSFT')] = 201.0
+    invalid = invalid.set_axis(index)
+    invalid.to_parquet(path)
+    fresh = prices() * 2
+    download = Mock(return_value=pd.concat({'Close': fresh}, axis=1))
+    monkeypatch.setattr(data.yf, 'download', download)
+
+    result = data.get_prices(['AAPL', 'MSFT'])
+
+    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    download.assert_called_once()
+
+
+@pytest.mark.parametrize("index", [
+    pd.DatetimeIndex(["2026-01-05", "2026-01-05", "2026-01-07"]),
+    pd.DatetimeIndex(["2026-01-07", "2026-01-06", "2026-01-05"]),
+])
+def test_invalid_download_index_is_not_cached(monkeypatch, cache, index):
+    invalid = prices()
+    invalid.iloc[1, invalid.columns.get_loc('MSFT')] = 201.0
+    invalid = invalid.set_axis(index)
+    monkeypatch.setattr(
+        data.yf,
+        'download',
+        Mock(return_value=pd.concat({'Close': invalid}, axis=1)),
+    )
+
+    with pytest.raises(ValueError, match='unique increasing index'):
+        data.get_prices(['AAPL', 'MSFT'])
+
+    assert not Path(data._cache_path(['AAPL', 'MSFT'], '5y')).exists()
+
+
 def test_download_with_an_empty_ticker_is_not_cached(monkeypatch, cache):
     downloaded = prices()
     downloaded['MSFT'] = None
