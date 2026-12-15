@@ -147,11 +147,15 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
     curve = pd.DataFrame(curves, index=rets.index)
 
     def metrics(series):
-        r = series.pct_change().dropna()
-        total = series.iloc[-1] / series.iloc[0] - 1
+        # The curve begins after the first simulated trading day. Prepending
+        # starting capital keeps that day's return in every reported metric.
+        baseline = pd.Series([capital], index=["initial"])
+        measured = pd.concat([baseline, series.reset_index(drop=True)])
+        r = measured.pct_change().dropna()
+        total = measured.iloc[-1] / capital - 1
         years = len(r) / TRADING_DAYS
         ann = (1 + total) ** (1 / years) - 1 if years > 0 else 0
-        dd = ((series - series.cummax()) / series.cummax()).min()
+        dd = ((measured - measured.cummax()) / measured.cummax()).min()
         sharpe = r.mean() / r.std() * np.sqrt(TRADING_DAYS) if r.std() else 0
         sortino_denom = r[r < 0].std() * np.sqrt(TRADING_DAYS)
         sortino = r.mean() * TRADING_DAYS / sortino_denom if sortino_denom else 0

@@ -25,3 +25,4 @@ def test_equal_weight_benchmark_does_not_rebalance_daily(monkeypatch, tmp_path):
     # The first asset doubles before the second. A true buy-and-hold portfolio
     # ends at 200; daily equal-weight rebalancing would incorrectly report 225.
     assert result["curve"]["equal_weight_bh"].tolist() == [150.0, 200.0]
+    assert result["bh_metrics"]["total_return"] == 1.0
