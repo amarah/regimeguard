@@ -164,6 +164,7 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
                 "sortino": round(sortino, 2)}
 
     return {"curve": curve,
+            "initial_capital": capital,
             "strategy_metrics": metrics(curve["strategy"]),
             "spy_metrics": metrics(curve["spy"]),
             "bh_metrics": metrics(curve["equal_weight_bh"])}
@@ -182,7 +183,7 @@ def print_backtest_report(result: dict):
     try:
         import matplotlib.pyplot as plt
         fig, ax = plt.subplots(figsize=(11, 5))
-        (curve / curve.iloc[0]).plot(ax=ax)
+        (curve / result["initial_capital"]).plot(ax=ax)
         ax.set_title("RegimeGuard Strategy vs Benchmarks")
         ax.set_ylabel("Growth of $1")
         ax.grid(alpha=0.3)

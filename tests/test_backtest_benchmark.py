@@ -25,4 +25,33 @@ def test_equal_weight_benchmark_does_not_rebalance_daily(monkeypatch, tmp_path):
     # The first asset doubles before the second. A true buy-and-hold portfolio
     # ends at 200; daily equal-weight rebalancing would incorrectly report 225.
     assert result["curve"]["equal_weight_bh"].tolist() == [150.0, 200.0]
+    assert result["initial_capital"] == 100
     assert result["bh_metrics"]["total_return"] == 1.0
+
+
+def test_report_normalizes_chart_to_starting_capital(monkeypatch, tmp_path):
+    import matplotlib.pyplot as plt
+    import regimeguard.backtest as backtest
+
+    curve = pd.DataFrame({
+        "strategy": [90.0, 110.0],
+        "spy": [95.0, 105.0],
+        "equal_weight_bh": [92.0, 108.0],
+    })
+    plotted = {}
+
+    def capture(frame, **_kwargs):
+        plotted["curve"] = frame.copy()
+
+    monkeypatch.setattr(pd.DataFrame, "plot", capture)
+    monkeypatch.setattr(plt, "savefig", lambda *_args, **_kwargs: None)
+
+    backtest.print_backtest_report({
+        "curve": curve,
+        "initial_capital": 100.0,
+        "strategy_metrics": {"cagr": 0, "max_drawdown": 0, "sharpe": 0, "sortino": 0},
+        "bh_metrics": {"cagr": 0, "max_drawdown": 0, "sharpe": 0, "sortino": 0},
+        "spy_metrics": {"cagr": 0, "max_drawdown": 0, "sharpe": 0, "sortino": 0},
+    })
+
+    pd.testing.assert_frame_equal(plotted["curve"], curve / 100.0)
