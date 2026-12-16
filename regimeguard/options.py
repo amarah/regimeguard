@@ -116,11 +116,21 @@ def _days_to_expiry(expiry: str, today: pd.Timestamp | None = None) -> int:
     return (pd.Timestamp(expiry).normalize() - reference).days
 
 
+def _expiry_values(expiries) -> tuple:
+    """Return provider expiries only when they arrive as a real collection."""
+    if expiries is None or isinstance(expiries, (str, bytes)):
+        return ()
+    try:
+        return tuple(expiries)
+    except TypeError:
+        return ()
+
+
 def _nearest_expiry(expiries, min_dte: int = 30, max_dte: int = 60,
                     target_dte: int = 30) -> tuple[str | None, int | None]:
     """Choose the valid expiry nearest the target regardless of provider order."""
     candidates = []
-    for expiry in expiries or []:
+    for expiry in _expiry_values(expiries):
         try:
             dte = _days_to_expiry(expiry)
         except (TypeError, ValueError, OverflowError):
@@ -152,7 +162,7 @@ def fetch_put_chain(ticker: str, min_dte: int = 20, max_dte: int = 60) -> pd.Dat
     except Exception:
         return pd.DataFrame()
     rows = []
-    for expiry in expiries:
+    for expiry in _expiry_values(expiries):
         try:
             dte = _days_to_expiry(expiry)
         except (TypeError, ValueError, OverflowError):

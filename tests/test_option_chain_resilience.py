@@ -51,6 +51,23 @@ def test_invalid_spot_and_expiry_list_return_no_candidates(monkeypatch):
     assert options.fetch_put_chain("TEST").empty
 
 
+@pytest.mark.parametrize("expiries", [None, 123, "2026-12-18"])
+def test_malformed_expiry_collection_returns_no_candidates(monkeypatch, expiries):
+    chain = Mock(side_effect=AssertionError("option chain should not be requested"))
+    monkeypatch.setattr(options.yf, "Ticker", lambda _: SimpleNamespace(
+        fast_info={"last_price": 100}, options=expiries, option_chain=chain))
+
+    assert options.fetch_put_chain("TEST").empty
+    chain.assert_not_called()
+
+
+def test_nearest_expiry_accepts_pandas_index():
+    today = pd.Timestamp.now().normalize()
+    expiry = (today + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
+
+    assert options._nearest_expiry(pd.Index([expiry])) == (expiry, 30)
+
+
 def test_invalid_fast_quote_falls_back_to_latest_close(monkeypatch):
     expiry = (pd.Timestamp.now().normalize()
               + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
