@@ -28,8 +28,8 @@ class RegimeState:
 MULTIPLIERS = {"RISK-ON": 1.0, "CHOPPY": 0.6, "RISK-OFF": 0.25}
 
 
-def detect_regime(period: str = "5y") -> tuple[pd.DataFrame, RegimeState]:
-    prices = get_prices(["SPY"], period)
+def _detect_regime_from_prices(prices: pd.DataFrame) -> tuple[pd.DataFrame, RegimeState]:
+    """Fit a regime model to an already selected SPY price history."""
     if "SPY" not in prices.columns:
         raise ValueError("Regime detection needs SPY price data.")
     spy = pd.to_numeric(prices["SPY"], errors="coerce")
@@ -78,3 +78,7 @@ def detect_regime(period: str = "5y") -> tuple[pd.DataFrame, RegimeState]:
         history=labels,
     )
     return tmp, state
+
+
+def detect_regime(period: str = "5y") -> tuple[pd.DataFrame, RegimeState]:
+    return _detect_regime_from_prices(get_prices(["SPY"], period))

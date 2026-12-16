@@ -15,14 +15,13 @@ import pandas as pd
 
 from .config import TRADING_DAYS, CACHE_DIR
 from .data import get_prices
-from .regimes import detect_regime
+from .regimes import MULTIPLIERS, _detect_regime_from_prices
 from .symbols import normalize_tickers
 
 
-def _fit_regime_series(spy_rets: pd.Series) -> pd.Series:
-    _, state = detect_regime()
-    mult_map = {"RISK-ON": 1.0, "CHOPPY": 0.6, "RISK-OFF": 0.25}
-    return state.history.map(mult_map)
+def _fit_regime_series(spy_prices: pd.Series) -> pd.Series:
+    _, state = _detect_regime_from_prices(spy_prices.to_frame("SPY"))
+    return state.history.map(MULTIPLIERS)
 
 
 def _backtest_cache_path(tickers: list[str], period: str) -> str:
@@ -37,7 +36,8 @@ def _regime_source_digest(spy_prices: pd.Series) -> str:
     return hashlib.sha256(hashed).hexdigest()
 
 
-def _load_regime_cache(path: str, source_digest: str):
+def _load_regime_cache(path: str, source_digest: str,
+                       expected_index: pd.Index | None = None):
     """Return a matching cached series, or None for stale and corrupt caches."""
     try:
         with open(path, "rb") as cache_file:
@@ -48,7 +48,20 @@ def _load_regime_cache(path: str, source_digest: str):
             or payload.get("source_digest") != source_digest
             or not isinstance(payload.get("multipliers"), pd.Series)):
         return None
-    return payload["multipliers"]
+    multipliers = payload["multipliers"]
+    numeric = pd.to_numeric(multipliers, errors="coerce")
+    observed = numeric.dropna()
+    invalid_text = multipliers.notna() & numeric.isna()
+    if (invalid_text.any()
+            or observed.empty
+            or not np.isfinite(observed).all()
+            or not observed.isin(MULTIPLIERS.values()).all()
+            or not multipliers.index.is_unique
+            or not multipliers.index.is_monotonic_increasing
+            or (expected_index is not None
+                and not multipliers.index.equals(expected_index))):
+        return None
+    return numeric
 
 
 def _write_regime_cache(path: str, source_digest: str, multipliers: pd.Series):
@@ -70,6 +83,8 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
                  period: str = "10y", hedge_drag_annual: float = 0.015,
                  use_cached: bool = True) -> dict:
     tickers = normalize_tickers(tickers)
+    if not isinstance(use_cached, bool):
+        raise ValueError("Cache usage must be true or false.")
     if isinstance(capital, bool):
         raise ValueError("Capital must be a positive finite number.")
     try:
@@ -104,10 +119,10 @@ def run_backtest(tickers: list[str], capital: float = 100_000,
     rets = aligned_rets[tickers]
 
     source_digest = _regime_source_digest(prices["SPY"])
-    mult = (_load_regime_cache(cache_path, source_digest)
+    mult = (_load_regime_cache(cache_path, source_digest, rets.index)
             if use_cached else None)
     if mult is None:
-        mult = _fit_regime_series(prices["SPY"].pct_change())
+        mult = _fit_regime_series(prices["SPY"])
         mult = mult.reindex(rets.index).ffill()
         _write_regime_cache(cache_path, source_digest, mult)
 
