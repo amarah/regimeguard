@@ -154,6 +154,24 @@ def test_invalid_download_index_is_not_cached(monkeypatch, cache, index):
     assert not Path(data._cache_path(['AAPL', 'MSFT'], '5y')).exists()
 
 
+def test_download_with_duplicate_columns_is_not_cached(monkeypatch, cache):
+    invalid = pd.DataFrame(
+        [[100.0, 101.0], [102.0, 103.0]],
+        columns=['AAPL', 'AAPL'],
+        index=pd.date_range('2026-01-05', periods=2),
+    )
+    monkeypatch.setattr(
+        data.yf,
+        'download',
+        Mock(return_value=pd.concat({'Close': invalid}, axis=1)),
+    )
+
+    with pytest.raises(ValueError, match='unique columns'):
+        data.get_prices(['AAPL'])
+
+    assert not Path(data._cache_path(['AAPL'], '5y')).exists()
+
+
 def test_download_with_an_empty_ticker_is_not_cached(monkeypatch, cache):
     downloaded = prices()
     downloaded['MSFT'] = None
@@ -218,8 +236,9 @@ def test_expiry_boundary_and_future_timestamp_refresh(monkeypatch, cache, age):
 
 
 def test_ambiguous_symbol_sets_use_separate_cache_files(monkeypatch, cache):
-    first = pd.DataFrame({'BRK': [10.], 'B': [20.]})
-    second = pd.DataFrame({'BRK_B': [30.]})
+    index = pd.date_range('2026-01-05', periods=1)
+    first = pd.DataFrame({'BRK': [10.], 'B': [20.]}, index=index)
+    second = pd.DataFrame({'BRK_B': [30.]}, index=index)
 
     def download(tickers, **_kwargs):
         frame = first if tickers == ['BRK', 'B'] else second

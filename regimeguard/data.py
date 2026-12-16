@@ -15,7 +15,9 @@ from .symbols import normalize_tickers
 
 def _prices_are_valid(frame: pd.DataFrame, tickers: list[str]) -> bool:
     """Return whether every ticker has numeric, finite, positive observations."""
-    if not frame.index.is_unique or not frame.index.is_monotonic_increasing:
+    if (not frame.columns.is_unique
+            or not frame.index.is_unique
+            or not frame.index.is_monotonic_increasing):
         return False
     for ticker in tickers:
         original = frame[ticker]
@@ -94,8 +96,8 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
         )
     if not _prices_are_valid(df, tickers):
         raise ValueError(
-            "Price data must have a unique increasing index and contain positive finite "
-            "values; the invalid download was not cached."
+            "Price data must have unique columns, a unique increasing index, and positive "
+            "finite values; the invalid download was not cached."
         )
     # Publish only a complete Parquet file. A same-directory replacement is
     # atomic, so readers keep seeing the old cache until serialization succeeds.
