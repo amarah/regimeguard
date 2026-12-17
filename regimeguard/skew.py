@@ -55,14 +55,18 @@ def analyze_skew(ticker: str) -> dict:
         values = values[
             values["strike"].map(isfinite)
             & values["impliedVolatility"].map(isfinite)
+            & (values["strike"] > 0)
+            & (values["impliedVolatility"] > 0)
         ]
         target = spot * (0.93 if side == "put" else 1.07)
         sub = (values[values["strike"] <= target] if side == "put"
                else values[values["strike"] >= target])
         if sub.empty:
             return None
-        idx = (sub["strike"] - target).abs().idxmin()
-        return float(sub.loc[idx, "impliedVolatility"])
+        # Provider row labels need not be unique. Select by position so one
+        # nearest valid quote always produces one IV value.
+        row = sub.iloc[(sub["strike"] - target).abs().argmin()]
+        return float(row["impliedVolatility"])
 
     put_iv = iv_near_moneyness(puts, "put")
     call_iv = iv_near_moneyness(calls, "call")
