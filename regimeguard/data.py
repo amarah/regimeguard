@@ -62,7 +62,9 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
             if (not cached.empty
                     and all(ticker in cached.columns for ticker in tickers)
                     and _prices_are_valid(cached, tickers)):
-                return cached
+                return cached.assign(**{
+                    ticker: pd.to_numeric(cached[ticker]) for ticker in tickers
+                })
 
     try:
         downloaded = yf.download(
@@ -99,6 +101,9 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
             "Price data must have unique columns, a unique increasing index, and positive "
             "finite values; the invalid download was not cached."
         )
+    # Validation accepts numeric text. Return and cache the numeric values,
+    # not the original strings that would break pct_change downstream.
+    df = df.assign(**{ticker: pd.to_numeric(df[ticker]) for ticker in tickers})
     # Publish only a complete Parquet file. A same-directory replacement is
     # atomic, so readers keep seeing the old cache until serialization succeeds.
     fd, temporary = tempfile.mkstemp(prefix=".prices-", suffix=".parquet", dir=CACHE_DIR)
