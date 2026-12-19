@@ -18,6 +18,8 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
         raise ValueError("horizon_days must be a positive integer.")
     if not isinstance(sims, int) or isinstance(sims, bool) or sims <= 0:
         raise ValueError("sims must be a positive integer.")
+    if not isinstance(student_t, bool):
+        raise ValueError("student_t must be a boolean: True for Student-t or False for Gaussian shocks.")
     if not isinstance(weights, Mapping):
         raise ValueError("Portfolio weights must be supplied as a mapping.")
     if not weights:

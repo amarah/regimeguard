@@ -134,6 +134,11 @@ For each holding, recent daily returns estimate win rate and average win/loss pa
 
 Portfolio return paths are simulated with a correlated covariance structure. The default tail model uses Student-t scaling with five degrees of freedom. The engine reports 95% VaR, 95% CVaR, worst simulated loss, probability of loss, and Drawdown-at-Risk.
 
+For Python callers, `monte_carlo_cvar(weights, student_t=False)` selects Gaussian
+shocks instead. The switch requires a boolean; strings such as `"false"`, numbers,
+and `None` are rejected before prices are fetched to avoid selecting the wrong
+model from configuration values.
+
 ### 4. Historical stress
 
 Actual portfolio weights are replayed through the configured historical crisis windows and compared with SPY. The report includes total portfolio return, maximum drawdown, SPY return, relative performance, and a simple recovery-time estimate.
