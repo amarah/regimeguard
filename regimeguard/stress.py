@@ -33,6 +33,8 @@ def run_stress_tests(weights: dict[str, float]) -> pd.DataFrame:
     if not np.isfinite(numeric_weights).all():
         raise ValueError("Portfolio weights must be finite numbers.")
     weights = normalize_weight_map(numeric_weights.to_dict())
+    # Keep zero-weight holdings out of the history-alignment requirements.
+    weights = {ticker: weight for ticker, weight in weights.items() if weight != 0}
     numeric_weights = pd.Series(weights, dtype=float)
     if not numeric_weights.ne(0).any():
         raise ValueError("At least one portfolio weight must be nonzero.")

@@ -186,6 +186,8 @@ tests use temporary Parquet files.
 ## Data and operational notes
 
 - Market data is fetched through `yfinance`.
+- Risk simulation and crisis replay ignore zero-weight holdings when requesting
+  and aligning prices. Crisis replay still requests SPY as its benchmark.
 - Local price data is cached as Parquet for 12 hours by the package data layer.
 - Cache refreshes write to a temporary file before an atomic replacement, so
   a failed write leaves the previous cache intact. Errors still propagate;

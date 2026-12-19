@@ -33,6 +33,8 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
     if (supplied_weights < 0).any():
         raise ValueError("Portfolio weights must be nonnegative.")
     weights = normalize_weight_map(dict(zip(weights, supplied_weights)))
+    # Unheld assets must not require quotes or shorten the fitted history.
+    weights = {ticker: weight for ticker, weight in weights.items() if weight != 0}
     supplied_weights = np.asarray(list(weights.values()))
     if np.isclose(supplied_weights.sum(), 0):
         raise ValueError("Portfolio weights must have a nonzero net total.")
@@ -41,7 +43,7 @@ def monte_carlo_cvar(weights: dict[str, float], horizon_days: int = 10,
     missing = [ticker for ticker in tickers if ticker not in prices.columns]
     if missing:
         raise ValueError(f"Missing price data for: {', '.join(missing)}.")
-    rets = prices.pct_change(fill_method=None).dropna()
+    rets = prices[tickers].pct_change(fill_method=None).dropna()
     if len(rets) < 2:
         raise ValueError("Risk estimation needs at least two aligned return observations.")
     mu, cov = rets.mean().values, rets.cov().values
