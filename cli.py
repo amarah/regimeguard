@@ -58,7 +58,10 @@ def main():
                 + ", ".join(incompatible)
                 + "; JSON output includes regime, positions, and risk only"
             )
-    args.tickers = normalize_tickers(args.tickers)
+    try:
+        args.tickers = normalize_tickers(args.tickers)
+    except ValueError as error:
+        ap.error(f"--tickers: {error}")
 
     _, regime = detect_regime()
     sizes = size_positions(args.tickers, args.capital, regime.position_multiplier)

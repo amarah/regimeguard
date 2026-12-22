@@ -1,4 +1,6 @@
 """Ticker normalization prevents duplicate positions and collapsed weights."""
+from unittest.mock import Mock
+
 import pytest
 
 from regimeguard.symbols import normalize_tickers
@@ -29,3 +31,20 @@ def test_tickers_must_be_supplied_as_a_list(tickers):
 def test_non_string_ticker_is_rejected_cleanly(ticker):
     with pytest.raises(ValueError, match="must be strings"):
         normalize_tickers(["AAPL", ticker])
+
+
+@pytest.mark.parametrize("ticker", ["", "   "])
+def test_cli_reports_blank_symbols_as_usage_errors(monkeypatch, capsys, ticker):
+    import cli
+
+    market = Mock()
+    monkeypatch.setattr(cli, "detect_regime", market)
+    monkeypatch.setattr("sys.argv", ["regimeguard", "--tickers", "AAPL", ticker])
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+    captured = capsys.readouterr()
+    assert "--tickers: Ticker symbols cannot be blank" in captured.err
+    assert "Traceback" not in captured.err
+    assert captured.out == ""
+    market.assert_not_called()
