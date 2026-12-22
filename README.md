@@ -99,6 +99,10 @@ Then open the Streamlit application on port 8501.
 
 The scheduled workflow runs after the U.S. market close on weekdays and can send a compact regime/CVaR report through Discord and/or Telegram.
 
+Analysis errors and failures of every configured alert channel fail the workflow
+instead of appearing as a successful daily check. Inspect the failed run's logs
+before rerunning it; the workflow does not retry notification delivery.
+
 Add these GitHub Actions secrets:
 
 | Secret | Purpose |
