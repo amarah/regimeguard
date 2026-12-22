@@ -28,7 +28,7 @@ def test_download_and_cache_hit_return_same_rows(monkeypatch, cache):
     first = data.get_prices(['AAPL', 'MSFT'])
     second = data.get_prices(['MSFT', 'AAPL'])
     pd.testing.assert_frame_equal(first, raw.dropna(how='all'), check_freq=False)
-    pd.testing.assert_frame_equal(second, first, check_freq=False)
+    pd.testing.assert_frame_equal(second, first[['MSFT', 'AAPL']], check_freq=False)
     download.assert_called_once()
     assert len(second) == 2  # Keep partially populated rows, not all-null rows.
 

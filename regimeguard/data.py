@@ -62,7 +62,7 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
             if (not cached.empty
                     and all(ticker in cached.columns for ticker in tickers)
                     and _prices_are_valid(cached, tickers)):
-                return cached.assign(**{
+                return cached.loc[:, tickers].dropna(how="all").assign(**{
                     ticker: pd.to_numeric(cached[ticker]) for ticker in tickers
                 })
 
@@ -96,6 +96,9 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
         raise ValueError(
             f"Missing price data for: {', '.join(missing)}; the incomplete download was not cached."
         )
+    # Scope both the cache and downstream analysis to the requested portfolio.
+    # An unrelated empty column would otherwise discard valid correlation rows.
+    df = df.loc[:, tickers].dropna(how="all")
     if not _prices_are_valid(df, tickers):
         raise ValueError(
             "Price data must have unique columns, a unique increasing index, and positive "

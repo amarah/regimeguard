@@ -206,6 +206,9 @@ tests use temporary Parquet files.
 - Fresh and cached prices both exclude rows where every symbol is missing;
   partially populated rows remain. Cache expiry uses elapsed seconds, independent
   of the machine's timezone. Future-dated cache files are refreshed.
+- Price results include only the requested symbols, in request order. Extra
+  provider or cached columns cannot add holdings to correlation clusters or
+  keep rows where all requested prices are missing.
 - Option chains are live external data and can occasionally fail when Yahoo changes its API.
 - Weekend runs can contain stale market quotes.
 - A first long-period backtest can take materially longer because regime fitting is computationally heavier.
