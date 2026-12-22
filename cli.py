@@ -100,6 +100,8 @@ def main():
         print(f"   CVaR 95% : {risk['CVaR_95']:.2%}  (~${total*risk['CVaR_95']:,.0f})")
         print(f"   Max DD at risk : {risk['DaR_95']:.2%}")
         print(f"   P(loss over 10d): {risk['prob_loss']:.0%}")
+    else:
+        print("\nRisk: not estimated (no allocated positions).")
 
     if not stress.empty:
         print("\n💥 HISTORICAL CRISIS REPLAY")
@@ -125,9 +127,11 @@ def main():
         print_backtest_report(run_backtest(args.tickers, args.capital))
 
     if args.notify:
+        cvar_text = (f"{risk['CVaR_95']:.2%}" if risk
+                     else "not estimated (no allocated positions)")
         msg = (f"*RegimeGuard* 🧭\nRegime: *{regime.label}* ({regime.probability:.0%})\n"
                f"Exposure: {regime.position_multiplier:.0%}\n"
-               f"CVaR(10d): {risk.get('CVaR_95', 0):.2%}")
+               f"CVaR(10d): {cvar_text}")
         channels = notify_all(msg)
         print(f"\n📨 Alert sent via: {', '.join(channels) or 'none configured'}")
 
