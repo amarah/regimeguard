@@ -44,6 +44,19 @@ def test_invalid_period_is_rejected_before_download(monkeypatch, period):
     download.assert_not_called()
 
 
+@pytest.mark.parametrize("use_cached", [None, 0, 1, "false", [], {}])
+def test_invalid_cache_flag_is_rejected_before_download(monkeypatch, use_cached):
+    import regimeguard.backtest as backtest
+
+    download = Mock()
+    monkeypatch.setattr(backtest, "get_prices", download)
+
+    with pytest.raises(ValueError, match="Cache usage must be true or false"):
+        backtest.run_backtest(["AAPL"], use_cached=use_cached)
+
+    download.assert_not_called()
+
+
 def test_cache_identity_is_unambiguous_and_stays_in_cache_directory(monkeypatch, tmp_path):
     import regimeguard.backtest as backtest
 
@@ -77,3 +90,52 @@ def test_corrupt_regime_cache_is_ignored(tmp_path):
     path.write_bytes(b"not a pickle")
 
     assert backtest._load_regime_cache(str(path), "history") is None
+
+
+@pytest.mark.parametrize(
+    "multipliers",
+    [
+        pd.Series([1.0, 9.0]),
+        pd.Series([1.0, float("inf")]),
+        pd.Series([None, None]),
+        pd.Series([1.0, "bad"]),
+        pd.Series([1.0, 0.6], index=[1, 1]),
+        pd.Series([1.0, 0.6], index=[2, 1]),
+    ],
+)
+def test_invalid_regime_multiplier_cache_is_ignored(tmp_path, multipliers):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    assert backtest._load_regime_cache(path, "history") is None
+
+
+def test_regime_cache_allows_warmup_gaps(tmp_path):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    multipliers = pd.Series(
+        [None, 1.0, 0.6, 0.25],
+        index=pd.date_range("2026-01-01", periods=4),
+    )
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    pd.testing.assert_series_equal(
+        backtest._load_regime_cache(path, "history"), multipliers
+    )
+
+
+def test_regime_cache_must_cover_the_backtest_index(tmp_path):
+    import regimeguard.backtest as backtest
+
+    path = str(tmp_path / "regime.pkl")
+    expected_index = pd.date_range("2026-01-01", periods=3)
+    shifted_index = expected_index + pd.Timedelta(days=1)
+    multipliers = pd.Series([1.0, 0.6, 0.25], index=shifted_index)
+    backtest._write_regime_cache(path, "history", multipliers)
+
+    assert backtest._load_regime_cache(
+        path, "history", expected_index
+    ) is None
