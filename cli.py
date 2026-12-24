@@ -63,6 +63,14 @@ def main():
     except ValueError as error:
         ap.error(f"--tickers: {error}")
 
+    try:
+        run_analysis(args)
+    except ValueError as error:
+        ap.exit(1, f"{ap.prog}: {error}\n")
+
+
+def run_analysis(args):
+    """Run the requested analyses after command-line validation."""
     _, regime = detect_regime()
     sizes = size_positions(args.tickers, args.capital, regime.position_multiplier)
     total = sizes["dollars"].sum() if not sizes.empty else 0

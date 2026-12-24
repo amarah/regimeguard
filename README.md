@@ -78,6 +78,11 @@ python cli.py --tickers AAPL MSFT NVDA --capital 50000 --hedge --skew --backtest
 
 JSON output is available with `--json`.
 
+Invalid command-line arguments exit with status 2. Expected analysis failures,
+such as unavailable prices or insufficient history, print a short error to
+stderr and exit with status 1. JSON mode emits no result when its analysis
+fails. Unexpected programming errors retain their tracebacks for debugging.
+
 ## Dashboard
 
 ```bash
