@@ -36,7 +36,7 @@ def test_notification_distinguishes_missing_risk_from_zero(
     notify.assert_called_once()
     assert f"CVaR(10d): {expected}" in notify.call_args.args[0]
     if allocation:
-        simulation.assert_called_once_with({"A": 1.0})
+        simulation.assert_called_once_with({"A": 1.0}, horizon_days=10, sims=20_000)
     else:
         simulation.assert_not_called()
         assert "not estimated (no allocated positions)" in capsys.readouterr().out
