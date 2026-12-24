@@ -34,10 +34,24 @@ def positive_finite(value: str) -> float:
     return number
 
 
+def positive_integer(value: str) -> int:
+    try:
+        number = int(value)
+    except (TypeError, ValueError, OverflowError):
+        raise argparse.ArgumentTypeError("must be a positive integer") from None
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
 def main():
     ap = argparse.ArgumentParser(prog="regimeguard")
     ap.add_argument("--tickers", nargs="+", required=True)
     ap.add_argument("--capital", type=positive_finite, default=100_000)
+    ap.add_argument("--horizon-days", type=positive_integer, default=10,
+                    help="risk horizon in trading days (default: 10)")
+    ap.add_argument("--sims", type=positive_integer, default=20_000,
+                    help="Monte Carlo paths (default: 20000)")
     ap.add_argument("--notify", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--hedge", action="store_true", help="protective puts")
@@ -78,7 +92,8 @@ def run_analysis(args):
     if total > 0:
         weights = dict(zip(sizes["ticker"], sizes["dollars"] / total))
 
-    risk = monte_carlo_cvar(weights) if weights else {}
+    risk_parameters = {"horizon_days": args.horizon_days, "sims": args.sims}
+    risk = monte_carlo_cvar(weights, **risk_parameters) if weights else {}
 
     if args.json:
         print(json.dumps({
@@ -88,6 +103,7 @@ def run_analysis(args):
             "exposure_multiplier": regime.position_multiplier,
             "positions": sizes.to_dict("records"),
             "risk": risk,
+            "risk_parameters": risk_parameters,
         }, indent=2))
         return
 
@@ -106,11 +122,12 @@ def run_analysis(args):
         print(f"\n   Total deployed: ${total:,.0f}")
 
     if risk:
-        print("\n🎲 RISK (10-day horizon, fat-tailed MC)")
+        print(f"\n🎲 RISK ({args.horizon_days}-trading-day horizon, "
+              f"{args.sims:,} paths, fat-tailed MC)")
         print(f"   VaR  95% : {risk['VaR_95']:.2%}  (~${total*risk['VaR_95']:,.0f})")
         print(f"   CVaR 95% : {risk['CVaR_95']:.2%}  (~${total*risk['CVaR_95']:,.0f})")
         print(f"   Max DD at risk : {risk['DaR_95']:.2%}")
-        print(f"   P(loss over 10d): {risk['prob_loss']:.0%}")
+        print(f"   P(loss over {args.horizon_days}d): {risk['prob_loss']:.0%}")
     else:
         print("\nRisk: not estimated (no allocated positions).")
 
@@ -142,7 +159,7 @@ def run_analysis(args):
                      else "not estimated (no allocated positions)")
         msg = (f"*RegimeGuard* 🧭\nRegime: *{regime.label}* ({regime.probability:.0%})\n"
                f"Exposure: {regime.position_multiplier:.0%}\n"
-               f"CVaR(10d): {cvar_text}")
+               f"CVaR({args.horizon_days}d): {cvar_text}")
         channels = notify_all(msg)
         print(f"\n📨 Alert sent via: {', '.join(channels) or 'none configured'}")
 

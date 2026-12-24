@@ -78,6 +78,24 @@ python cli.py --tickers AAPL MSFT NVDA --capital 50000 --hedge --skew --backtest
 
 JSON output is available with `--json`.
 
+Set the risk horizon and simulation count without editing code:
+
+```bash
+python cli.py --tickers AAPL MSFT --horizon-days 21 --sims 5000 --json
+```
+
+`--horizon-days` counts trading days, not calendar days. `--sims` sets the
+number of Monte Carlo paths. Both require positive integers and default to
+10 and 20,000 respectively. These settings affect tail-risk simulation, not
+position sizing, crisis windows, backtest length, or option expiry selection.
+Text reports and notifications use the selected horizon. JSON includes the
+requested settings in `risk_parameters` as `horizon_days` and `sims`; `risk`
+remains empty when no positions are allocated.
+
+More paths and longer horizons increase memory use and runtime. Fewer paths
+can make tail estimates unstable. These controls do not change the underlying
+risk model or its limitations.
+
 Invalid command-line arguments exit with status 2. Expected analysis failures,
 such as unavailable prices or insufficient history, print a short error to
 stderr and exit with status 1. JSON mode emits no result when its analysis
@@ -182,7 +200,7 @@ REGIMEGUARD v1.0
 
 🧭 REGIME: RISK-ON (... confidence)
 📊 POSITION SIZING (Kelly × regime × vol-target)
-🎲 RISK (10-day horizon, fat-tailed MC)
+🎲 RISK (10-trading-day horizon, 20,000 paths, fat-tailed MC)
 💥 HISTORICAL CRISIS REPLAY
 🔗 EXPOSURE CLUSTERS
 🛡️ PROTECTIVE PUT OPTIMIZER

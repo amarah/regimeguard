@@ -49,7 +49,7 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
     monkeypatch.setattr(cli, 'size_positions', lambda *args: pd.DataFrame(
         {'ticker': ['A'], 'dollars': [100.0]}))
     risk = {'VaR_95': 0.1, 'CVaR_95': 0.2, 'DaR_95': 0.3, 'prob_loss': 0.4}
-    monkeypatch.setattr(cli, 'monte_carlo_cvar', lambda weights: risk)
+    monkeypatch.setattr(cli, 'monte_carlo_cvar', lambda weights, **kwargs: risk)
     stress = Mock(return_value=pd.DataFrame())
     clusters = Mock(return_value=[['A', 'HEDGE']])
     monkeypatch.setattr(cli, 'run_stress_tests', stress)
