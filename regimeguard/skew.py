@@ -1,4 +1,4 @@
-"""IV skew analysis — is downside insurance cheap or rich today?"""
+"""Compare put and call implied volatility from one option-chain snapshot."""
 from math import isfinite
 
 import pandas as pd
@@ -10,7 +10,7 @@ from .options import _latest_spot
 def analyze_skew(ticker: str) -> dict:
     """
     Compare today's roughly 7% out-of-the-money put/call IV spread.
-    Very negative skew = expensive crash insurance; unusually flat = cheap.
+    Positive skew means put IV exceeds call IV, not that a hedge is overpriced.
     """
     tk = yf.Ticker(ticker)
     spot = _latest_spot(tk)
@@ -74,11 +74,7 @@ def analyze_skew(ticker: str) -> dict:
         return {}
     skew = put_iv - call_iv
 
-    verdict = ("⚠️ Insurance EXPENSIVE — market pricing crash fear"
-               if skew > 0.06 else
-               "✅ Insurance reasonably CHEAP — good time to hedge"
-               if skew < 0.02 else
-               "➖ Skew near normal")
+    verdict = f"Put minus call IV: {skew * 100:+.2f} percentage points"
 
     return {"ticker": ticker, "expiry": expiry,
             "put_iv_25d_proxy": round(put_iv, 4),
@@ -87,10 +83,10 @@ def analyze_skew(ticker: str) -> dict:
 
 
 def print_skew_report(tickers: list[str]):
-    print("\n📐 IV SKEW ANALYSIS (downside insurance pricing)")
+    print("\n📐 IV SKEW ANALYSIS (put/call snapshot)")
     for t in tickers:
         r = analyze_skew(t)
         if r:
-            print(f"   {t:<6} put IV {r['put_iv_25d_proxy']:.1%} | "
+            print(f"   {t:<6} exp {r['expiry']} | put IV {r['put_iv_25d_proxy']:.1%} | "
                   f"call IV {r['call_iv_25d_proxy']:.1%} | "
-                  f"skew {r['skew']:+.3f} → {r['verdict']}")
+                  f"{r['verdict']}")

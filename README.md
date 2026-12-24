@@ -158,7 +158,16 @@ Absolute daily-return correlations at or above 0.75 are joined with a union-find
 
 ### 6. Options hedging
 
-The options module uses live Yahoo Finance option chains to rank protective puts, find low-cost collars, and build bear put spreads. The put optimizer links candidate protection to modeled CVaR. The skew module compares approximately 7%-out-of-the-money put and call implied volatility as a simple insurance-pricing proxy.
+The options module uses live Yahoo Finance option chains to rank protective puts, find low-cost collars, and build bear put spreads. The put optimizer links candidate protection to modeled CVaR.
+
+The skew report compares put and call IV from the same expiry, chosen nearest
+30 days within a 20-to-45-day window. It uses the closest available put strike
+at or below 93% of spot and call strike at or above 107%. Positive skew means
+put IV exceeds call IV; the printed difference is in percentage points.
+This snapshot does not compare historical IV, measure fair value, or identify
+a good time to hedge. The legacy Python keys `put_iv_25d_proxy` and
+`call_iv_25d_proxy` remain for compatibility, but selection is by moneyness,
+not measured 25-delta quotes.
 
 ### 7. Backtesting
 

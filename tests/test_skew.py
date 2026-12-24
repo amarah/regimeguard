@@ -65,7 +65,26 @@ def test_valid_skew_is_preserved(monkeypatch):
     assert result["skew"] == 0.10
     assert result["put_iv_25d_proxy"] == 0.30
     assert result["call_iv_25d_proxy"] == 0.20
-    assert "EXPENSIVE" in result["verdict"]
+    assert result["verdict"] == "Put minus call IV: +10.00 percentage points"
+
+
+@pytest.mark.parametrize("put_iv,call_iv,spread", [
+    (0.30, 0.20, "+10.00"),
+    (0.20, 0.30, "-10.00"),
+    (0.20, 0.20, "+0.00"),
+])
+def test_report_describes_snapshot_without_hedge_timing_claims(monkeypatch, capsys, put_iv, call_iv, spread):
+    fake_ticker(monkeypatch, put_iv=put_iv, call_iv=call_iv)
+    expiry = skew.analyze_skew("TEST")["expiry"]
+
+    skew.print_skew_report(["TEST"])
+
+    output = capsys.readouterr().out
+    assert expiry in output
+    assert f"Put minus call IV: {spread} percentage points" in output
+    assert "CHEAP" not in output
+    assert "EXPENSIVE" not in output
+    assert "good time" not in output
 
 
 def test_twenty_calendar_day_expiry_is_included(monkeypatch):
