@@ -127,6 +127,11 @@ Each configured channel is attempted independently, so a Discord failure does
 not block Telegram or vice versa. If every configured delivery fails, the run
 raises `AlertDeliveryError`. Requests are not retried.
 
+Telegram messages are sent as plain text. Underscores, brackets, asterisks,
+and backticks remain literal rather than being parsed as Markdown, so report
+text such as `CVaR_95` does not need escaping. The CLI alert uses plain text
+for both channels.
+
 ## How the engine works
 
 ### 1. Market regime

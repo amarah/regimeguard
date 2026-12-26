@@ -33,6 +33,25 @@ def test_success_checks_response(monkeypatch, send):
     assert post.call_args.kwargs['timeout'] == 10
 
 
+@pytest.mark.parametrize('message', [
+    'CVaR_95: 12.00%',
+    'Review [unconfirmed quote',
+    'Price * quantity: 100',
+    'Cache path: `prices',
+    'RegimeGuard 🧭\nCVaR_95: 12.00%\n<not HTML> & unchanged',
+])
+def test_telegram_sends_literal_text_without_format_parsing(monkeypatch, message):
+    post = Mock(return_value=Mock())
+    monkeypatch.setattr(alerts.requests, 'post', post)
+
+    assert alerts.send_telegram(message) is True
+
+    assert post.call_args.kwargs['json'] == {
+        'chat_id': 'test-chat', 'text': message,
+    }
+    post.assert_called_once()
+
+
 @pytest.mark.parametrize('send', [alerts.send_discord, alerts.send_telegram])
 def test_timeouts_propagate(monkeypatch, send):
     monkeypatch.setattr(alerts.requests, 'post', Mock(side_effect=requests.Timeout))

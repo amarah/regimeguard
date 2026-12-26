@@ -140,7 +140,7 @@ def run_analysis(args):
     if args.notify:
         cvar_text = (f"{risk['CVaR_95']:.2%}" if risk
                      else "not estimated (no allocated positions)")
-        msg = (f"*RegimeGuard* 🧭\nRegime: *{regime.label}* ({regime.probability:.0%})\n"
+        msg = (f"RegimeGuard 🧭\nRegime: {regime.label} ({regime.probability:.0%})\n"
                f"Exposure: {regime.position_multiplier:.0%}\n"
                f"CVaR(10d): {cvar_text}")
         channels = notify_all(msg)

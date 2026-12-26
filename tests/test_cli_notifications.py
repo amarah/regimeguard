@@ -34,6 +34,8 @@ def test_notification_distinguishes_missing_risk_from_zero(
     cli.main()
 
     notify.assert_called_once()
+    assert notify.call_args.args[0].startswith('RegimeGuard 🧭\nRegime: CHOPPY (80%)\n')
+    assert '*' not in notify.call_args.args[0]
     assert f"CVaR(10d): {expected}" in notify.call_args.args[0]
     if allocation:
         simulation.assert_called_once_with({"A": 1.0})

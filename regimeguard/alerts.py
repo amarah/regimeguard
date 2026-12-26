@@ -32,12 +32,13 @@ def send_discord(message: str):
 
 
 def send_telegram(message: str):
+    """Send literal text, without interpreting punctuation as Telegram markup."""
     message = _validated_message(message)
     if not (config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID):
         return False
     url = f"https://api.telegram.org/bot{config.TELEGRAM_BOT_TOKEN}/sendMessage"
     _post("Telegram", url, {"chat_id": config.TELEGRAM_CHAT_ID,
-                            "text": message, "parse_mode": "Markdown"})
+                            "text": message})
     return True
 
 
