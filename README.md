@@ -91,6 +91,11 @@ streamlit run app.py
 
 Configure tickers, capital, and Monte Carlo simulations in the sidebar, then run the analysis. The dashboard displays the current regime, regime statistics, SPY regime history, position sizing, tail-risk metrics, crisis replay, and correlation clusters.
 
+When sizing allocates no dollars, the dashboard explicitly marks risk and
+crisis replay as not estimated and omits the allocation pie. This is different
+from an allocated portfolio whose simulation estimates zero loss. Available
+regime, sizing, and correlation results remain visible.
+
 ## Docker
 
 ```bash

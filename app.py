@@ -89,6 +89,7 @@ st.plotly_chart(fig, use_container_width=True)
 sizes = run_or_stop(
     cached_sizes, tuple(tickers), capital, regime.position_multiplier
 )
+total = sizes["dollars"].sum() if not sizes.empty else 0
 lc, rc = st.columns([1.2, 1])
 
 with lc:
@@ -97,13 +98,13 @@ with lc:
         st.warning("No valid data for these tickers.")
     else:
         st.dataframe(sizes, use_container_width=True, hide_index=True)
-        fig_pie = go.Figure(go.Pie(labels=sizes["ticker"], values=sizes["dollars"], hole=0.55))
-        fig_pie.update_layout(title="Allocation", height=350)
-        st.plotly_chart(fig_pie, use_container_width=True)
+        if total > 0:
+            fig_pie = go.Figure(go.Pie(labels=sizes["ticker"], values=sizes["dollars"], hole=0.55))
+            fig_pie.update_layout(title="Allocation", height=350)
+            st.plotly_chart(fig_pie, use_container_width=True)
 
 with rc:
     st.subheader("🎲 Risk Metrics")
-    total = sizes["dollars"].sum() if not sizes.empty else 0
     if total > 0:
         weights = dict(zip(sizes["ticker"], sizes["dollars"] / total))
         risk = run_or_stop(monte_carlo_cvar, weights, sims=sims)
@@ -115,6 +116,8 @@ with rc:
         st.subheader("💥 Crisis Replay")
         stress = run_or_stop(run_stress_tests, weights)
         st.dataframe(stress, use_container_width=True, hide_index=True)
+    else:
+        st.info("Risk and crisis replay are not estimated because no positions were allocated.")
 
 st.subheader("🔗 Correlation Clusters (ρ ≥ 0.75)")
 for g in run_or_stop(correlation_clusters, tickers):
