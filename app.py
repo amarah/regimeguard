@@ -25,6 +25,10 @@ if not run_btn:
     st.info("Configure your portfolio in the sidebar and hit ▶ Run Analysis.")
     st.stop()
 
+if capital <= 0:
+    st.error("Capital must be greater than zero.")
+    st.stop()
+
 try:
     tickers = normalize_tickers(ticker_input.split())
 except ValueError as error:
