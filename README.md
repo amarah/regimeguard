@@ -96,6 +96,12 @@ crisis replay as not estimated and omits the allocation pie. This is different
 from an allocated portfolio whose simulation estimates zero loss. Available
 regime, sizing, and correlation results remain visible.
 
+Correlation clusters use absolute return correlations. A strongly inverse pair
+can share a group, and groups can include indirect links through another holding.
+Membership does not mean every pair exceeds the threshold or has same-direction
+exposure. Inspect the individual holdings before interpreting a group as a
+concentration warning.
+
 ## Docker
 
 ```bash

@@ -10,6 +10,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from regimeguard import clusters, data, regimes, risk, sizing, stress
+from regimeguard.clusters import correlation_clusters
 
 
 @pytest.fixture
@@ -75,3 +76,28 @@ def test_dashboard_distinguishes_no_allocation_from_zero_risk(
         assert 'Max Drawdown at Risk' not in metrics
         assert 'P(loss in 10 days)' not in metrics
         assert 'pie' not in chart_types
+
+
+def test_dashboard_explains_inverse_and_indirect_correlation_groups(monkeypatch, dashboard):
+    # Exercise the actual engine with two opposite return series, not a mock group.
+    returns = pd.DataFrame({'A': [-.02, -.01, .01, .02],
+                            'INVERSE': [.02, .01, -.01, -.02]})
+    prices = pd.concat([pd.DataFrame({'A': [100.], 'INVERSE': [100.]}),
+                        100 * (1 + returns).cumprod()], ignore_index=True)
+    monkeypatch.setattr(clusters, 'correlation_clusters', correlation_clusters)
+    monkeypatch.setattr(clusters, 'get_prices', Mock(return_value=prices))
+    monkeypatch.setattr(sizing, 'size_positions', Mock(return_value=pd.DataFrame()))
+
+    app = AppTest.from_file(
+        Path(__file__).parents[1] / 'app.py', default_timeout=10,
+    ).run()
+    app.text_input[0].set_value('A INVERSE')
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any('`A` + `INVERSE`' in item.value for item in app.markdown)
+    assert any('(|ρ| ≥ 0.75)' in item.value for item in app.subheader)
+    captions = ' '.join(item.value for item in app.caption)
+    assert 'positive or negative' in captions
+    assert 'not every pair' in captions
+    assert 'does not necessarily mean same-direction exposure' in captions

@@ -123,7 +123,12 @@ with rc:
     else:
         st.info("Risk and crisis replay are not estimated because no positions were allocated.")
 
-st.subheader("🔗 Correlation Clusters (ρ ≥ 0.75)")
+st.subheader("🔗 Correlation Clusters (|ρ| ≥ 0.75)")
+st.caption(
+    "Groups link strong positive or negative return correlations. "
+    "Links can be indirect, so not every pair in a group meets the threshold. "
+    "A shared group does not necessarily mean same-direction exposure."
+)
 for g in run_or_stop(correlation_clusters, tickers):
     badge = "⚠️" if len(g) > 1 else "✅"
     st.markdown(f"{badge} `{'` + `'.join(g)}`")
