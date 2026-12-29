@@ -96,6 +96,21 @@ def test_twenty_calendar_day_expiry_is_included(monkeypatch):
                                 + pd.Timedelta(days=20)).strftime("%Y-%m-%d")
 
 
+def test_report_keeps_unavailable_tickers_and_valid_results(monkeypatch, capsys):
+    fake_ticker(monkeypatch)
+    valid = skew.analyze_skew('VALID')
+    analyze = lambda ticker: valid if ticker == 'VALID' else {}
+    monkeypatch.setattr(skew, 'analyze_skew', analyze)
+
+    skew.print_skew_report(['MISSING', 'VALID'])
+
+    output = capsys.readouterr().out
+    assert 'MISSING skew not available' in output
+    assert 'paired IV quotes at a 20 to 45 day expiry' in output
+    assert 'VALID' in output and 'Put minus call IV: +10.00 percentage points' in output
+    assert output.index('MISSING') < output.index('VALID')
+
+
 @pytest.mark.parametrize("failure", ["expiries", "chain"])
 def test_provider_failures_have_no_verdict(monkeypatch, failure):
     expiry = (pd.Timestamp.now().normalize()

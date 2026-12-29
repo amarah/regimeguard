@@ -101,3 +101,25 @@ def test_dashboard_explains_inverse_and_indirect_correlation_groups(monkeypatch,
     assert 'positive or negative' in captions
     assert 'not every pair' in captions
     assert 'does not necessarily mean same-direction exposure' in captions
+
+
+@pytest.mark.parametrize('available', [False, True])
+def test_dashboard_marks_unavailable_crisis_replay(monkeypatch, dashboard, available):
+    _, replay = dashboard
+    replay.return_value = (pd.DataFrame({'event': ['synthetic'], 'portfolio_return': [0.]})
+                           if available else pd.DataFrame())
+    monkeypatch.setattr(sizing, 'size_positions', Mock(return_value=pd.DataFrame(
+        {'ticker': ['A'], 'dollars': [100.]})))
+    app = AppTest.from_file(Path(__file__).parents[1] / 'app.py', default_timeout=10).run()
+    app.text_input[0].set_value('A')
+    app.button[0].click().run()
+
+    assert not app.exception
+    notices = [item.value for item in app.info if 'Crisis replay is not available' in item.value]
+    if available:
+        assert not notices
+        assert app.dataframe[-1].value['portfolio_return'].tolist() == [0.]
+    else:
+        assert notices == ['Crisis replay is not available: no event has usable aligned price history.']
+        assert len(app.dataframe) == 1  # Position sizing remains, no empty replay table.
+    assert any(metric.label == '10-day CVaR (95%)' for metric in app.metric)

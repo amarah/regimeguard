@@ -117,6 +117,8 @@ def run_analysis(args):
     if not stress.empty:
         print("\n💥 HISTORICAL CRISIS REPLAY")
         print(stress.to_string(index=False))
+    elif weights:
+        print("\nCrisis replay: not available (no event has usable aligned price history).")
 
     print("\n🔗 EXPOSURE CLUSTERS")
     for g in clusters:

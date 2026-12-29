@@ -119,7 +119,10 @@ with rc:
 
         st.subheader("💥 Crisis Replay")
         stress = run_or_stop(run_stress_tests, weights)
-        st.dataframe(stress, use_container_width=True, hide_index=True)
+        if stress.empty:
+            st.info("Crisis replay is not available: no event has usable aligned price history.")
+        else:
+            st.dataframe(stress, use_container_width=True, hide_index=True)
     else:
         st.info("Risk and crisis replay are not estimated because no positions were allocated.")
 

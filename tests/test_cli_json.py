@@ -67,5 +67,6 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
         assert 'EXPOSURE CLUSTERS' in output
         assert 'A + HEDGE → ⚠️ LINKED' in output
         assert 'REDUNDANT' not in output
+        assert 'Crisis replay: not available (no event has usable aligned price history).' in output
         stress.assert_called_once_with({'A': 1.0})
         clusters.assert_called_once_with(['A'])

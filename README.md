@@ -102,6 +102,13 @@ Membership does not mean every pair exceeds the threshold or has same-direction
 exposure. Inspect the individual holdings before interpreting a group as a
 concentration warning.
 
+When no crisis window has usable aligned history, the dashboard and text CLI
+mark crisis replay as unavailable instead of showing an empty table or omitting
+the section. This is not a zero-loss estimate. The text skew report also lists
+each ticker with unavailable data; it requires a usable spot and paired put/call
+IV quotes at a qualifying 20 to 45 day expiry. Other available results remain
+visible. These notices do not change analysis or CLI exit codes.
+
 ## Docker
 
 ```bash

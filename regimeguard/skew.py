@@ -90,3 +90,6 @@ def print_skew_report(tickers: list[str]):
             print(f"   {t:<6} exp {r['expiry']} | put IV {r['put_iv_25d_proxy']:.1%} | "
                   f"call IV {r['call_iv_25d_proxy']:.1%} | "
                   f"{r['verdict']}")
+        else:
+            print(f"   {t:<6} skew not available: requires a usable spot and paired "
+                  "IV quotes at a 20 to 45 day expiry.")
