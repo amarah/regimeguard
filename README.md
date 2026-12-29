@@ -175,6 +175,20 @@ model from configuration values.
 
 Actual portfolio weights are replayed through the configured historical crisis windows and compared with SPY. The report includes total portfolio return, maximum drawdown, SPY return, relative performance, and a simple recovery-time estimate.
 
+The replay applies the same supplied weights to each daily return, then
+compounds those portfolio returns. It therefore models constant weights, not a
+buy-and-hold portfolio whose weights drift. For example, if two assets both
+finish at their starting prices after moving in opposite directions, a
+rebalanced portfolio can still have a nonzero return.
+
+Python callers' weights are used as supplied, not rescaled to sum to one. A
+long-only weight total of 0.5 leaves the other half in zero-return cash. The CLI
+and dashboard instead pass weights normalized to allocated dollars, so their
+replay describes the invested portion, not the entire account including idle
+cash. The replay omits rebalancing costs, cash interest, and financing costs.
+Missing adjacent prices are excluded rather than filled; a reported window
+can therefore cover only part of the event's returns.
+
 ### 5. Linked exposures
 
 Absolute daily-return correlations at or above 0.75 are joined with a union-find structure. A cluster can contain assets that move together or assets that move in opposite directions. Treat it as a prompt to review a shared risk factor, not an automatic claim that every member is redundant. An inverse asset may be an intentional hedge.
