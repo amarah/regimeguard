@@ -27,17 +27,17 @@ def test_download_and_cache_hit_return_same_rows(monkeypatch, cache):
     monkeypatch.setattr(data.yf, 'download', download)
     first = data.get_prices(['AAPL', 'MSFT'])
     second = data.get_prices(['MSFT', 'AAPL'])
-    pd.testing.assert_frame_equal(first, raw.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(first, raw, check_freq=False)
     pd.testing.assert_frame_equal(second, first[['MSFT', 'AAPL']], check_freq=False)
     download.assert_called_once()
-    assert len(second) == 2  # Keep partially populated rows, not all-null rows.
+    assert len(second) == 3  # Keep partially populated rows and all-null gap rows.
 
 
-def test_existing_cache_with_empty_rows_is_cleaned(monkeypatch, cache):
+def test_existing_cache_preserves_missing_rows(monkeypatch, cache):
     prices().to_parquet(data._cache_path(['AAPL', 'MSFT'], '5y'))
     download = Mock(side_effect=AssertionError('fresh cache should avoid downloads'))
     monkeypatch.setattr(data.yf, 'download', download)
-    pd.testing.assert_frame_equal(data.get_prices(['AAPL', 'MSFT']), prices().dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(data.get_prices(['AAPL', 'MSFT']), prices(), check_freq=False)
 
 
 def test_corrupt_fresh_cache_is_replaced(monkeypatch, cache):
@@ -49,7 +49,7 @@ def test_corrupt_fresh_cache_is_replaced(monkeypatch, cache):
 
     result = data.get_prices(['AAPL', 'MSFT'])
 
-    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(result, fresh, check_freq=False)
     pd.testing.assert_frame_equal(pd.read_parquet(path), result, check_freq=False)
     download.assert_called_once()
 
@@ -63,7 +63,7 @@ def test_incomplete_fresh_cache_is_replaced(monkeypatch, cache):
 
     result = data.get_prices(['AAPL', 'MSFT'])
 
-    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(result, fresh, check_freq=False)
     pd.testing.assert_frame_equal(pd.read_parquet(path), result, check_freq=False)
     download.assert_called_once()
 
@@ -94,7 +94,7 @@ def test_invalid_fresh_cache_is_replaced(monkeypatch, cache, bad_price):
 
     result = data.get_prices(['AAPL', 'MSFT'])
 
-    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(result, fresh, check_freq=False)
     download.assert_called_once()
 
 
@@ -130,7 +130,7 @@ def test_invalid_cache_index_is_replaced(monkeypatch, cache, index):
 
     result = data.get_prices(['AAPL', 'MSFT'])
 
-    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(result, fresh, check_freq=False)
     download.assert_called_once()
 
 
@@ -198,7 +198,7 @@ def test_fresh_cache_with_an_empty_ticker_is_replaced(monkeypatch, cache):
 
     result = data.get_prices(['AAPL', 'MSFT'])
 
-    pd.testing.assert_frame_equal(result, fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(result, fresh, check_freq=False)
     pd.testing.assert_frame_equal(pd.read_parquet(path), result, check_freq=False)
     download.assert_called_once()
 
@@ -211,14 +211,14 @@ def test_stale_cache_downloads_replacement(monkeypatch, cache):
     fresh = prices() * 2
     download = Mock(return_value=pd.concat({'Close': fresh}, axis=1))
     monkeypatch.setattr(data.yf, 'download', download)
-    pd.testing.assert_frame_equal(data.get_prices(['AAPL', 'MSFT']), fresh.dropna(how='all'), check_freq=False)
+    pd.testing.assert_frame_equal(data.get_prices(['AAPL', 'MSFT']), fresh, check_freq=False)
     download.assert_called_once()
 
 
 def test_single_ticker_series_is_named_and_cached(monkeypatch, cache):
     raw = prices()['AAPL']
     monkeypatch.setattr(data.yf, 'download', Mock(return_value=pd.DataFrame({'Close': raw})))
-    expected = raw.dropna().to_frame('AAPL')
+    expected = raw.to_frame('AAPL')
     pd.testing.assert_frame_equal(data.get_prices(['AAPL']), expected, check_freq=False)
     pd.testing.assert_frame_equal(data.get_prices(['AAPL']), expected, check_freq=False)
 

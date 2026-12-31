@@ -33,7 +33,7 @@ def _prices_are_valid(frame: pd.DataFrame, tickers: list[str]) -> bool:
 def _cache_path(tickers: list[str], period: str) -> str:
     """Build a stable filename without ambiguous separators or path input."""
     identity = json.dumps(
-        {"period": period, "tickers": sorted(tickers)},
+        {"schema": 2, "period": period, "tickers": sorted(tickers)},
         sort_keys=True,
         separators=(",", ":"),
     )
@@ -56,13 +56,13 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
         age = time.time() - os.path.getmtime(path)
         if 0 <= age < 12 * 3600:
             try:
-                cached = pd.read_parquet(path).dropna(how="all")
+                cached = pd.read_parquet(path)
             except (OSError, ValueError):
                 cached = pd.DataFrame()
             if (not cached.empty
                     and all(ticker in cached.columns for ticker in tickers)
                     and _prices_are_valid(cached, tickers)):
-                return cached.loc[:, tickers].dropna(how="all").assign(**{
+                return cached.loc[:, tickers].assign(**{
                     ticker: pd.to_numeric(cached[ticker]) for ticker in tickers
                 })
 
@@ -88,8 +88,7 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
         raise ValueError(
             "No price data returned; the download was not cached. Try again later."
         )
-    df = df.dropna(how="all")
-    if df.empty:
+    if df.dropna(how="all").empty:
         raise ValueError("No price data returned; the download was not cached. Try again later.")
     missing = [ticker for ticker in tickers if ticker not in df.columns]
     if missing:
@@ -98,7 +97,9 @@ def get_prices(tickers: list[str], period: str = "5y") -> pd.DataFrame:
         )
     # Scope both the cache and downstream analysis to the requested portfolio.
     # An unrelated empty column would otherwise discard valid correlation rows.
-    df = df.loc[:, tickers].dropna(how="all")
+    # Keep missing rows: removing one makes pct_change treat the next quote's
+    # multi-day move as a daily return. Do not invent dates absent from the feed.
+    df = df.loc[:, tickers]
     if not _prices_are_valid(df, tickers):
         raise ValueError(
             "Price data must have unique columns, a unique increasing index, and positive "
