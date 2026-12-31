@@ -34,16 +34,6 @@ def analyze_skew(ticker: str) -> dict:
         return {}
     if not candidates:
         return {}
-    _, _, expiry = min(candidates)
-
-    try:
-        chain = tk.option_chain(expiry)
-    except Exception:
-        return {}
-    try:
-        puts, calls = chain.puts, chain.calls
-    except (AttributeError, TypeError):
-        return {}
 
     def iv_near_moneyness(df, side):
         required = {"strike", "impliedVolatility"}
@@ -68,18 +58,30 @@ def analyze_skew(ticker: str) -> dict:
         row = sub.iloc[(sub["strike"] - target).abs().argmin()]
         return float(row["impliedVolatility"])
 
-    put_iv = iv_near_moneyness(puts, "put")
-    call_iv = iv_near_moneyness(calls, "call")
-    if any(iv is None or not isfinite(iv) or iv <= 0 for iv in (put_iv, call_iv)):
-        return {}
-    skew = put_iv - call_iv
+    # Prefer the nearest expiry, but a failed or incomplete chain should not
+    # hide a usable pair at another eligible expiry. Never mix snapshots.
+    for _, _, expiry in sorted(candidates):
+        try:
+            chain = tk.option_chain(expiry)
+        except Exception:
+            continue
+        try:
+            puts, calls = chain.puts, chain.calls
+        except (AttributeError, TypeError):
+            continue
+        put_iv = iv_near_moneyness(puts, "put")
+        call_iv = iv_near_moneyness(calls, "call")
+        if any(iv is None or not isfinite(iv) or iv <= 0 for iv in (put_iv, call_iv)):
+            continue
+        skew = put_iv - call_iv
 
-    verdict = f"Put minus call IV: {skew * 100:+.2f} percentage points"
+        verdict = f"Put minus call IV: {skew * 100:+.2f} percentage points"
 
-    return {"ticker": ticker, "expiry": expiry,
-            "put_iv_25d_proxy": round(put_iv, 4),
-            "call_iv_25d_proxy": round(call_iv, 4),
-            "skew": round(skew, 4), "verdict": verdict}
+        return {"ticker": ticker, "expiry": expiry,
+                "put_iv_25d_proxy": round(put_iv, 4),
+                "call_iv_25d_proxy": round(call_iv, 4),
+                "skew": round(skew, 4), "verdict": verdict}
+    return {}
 
 
 def print_skew_report(tickers: list[str]):
