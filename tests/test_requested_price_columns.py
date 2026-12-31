@@ -35,7 +35,7 @@ def test_prices_exclude_unrequested_columns(monkeypatch, tmp_path, from_cache):
 
 
 @pytest.mark.parametrize("from_cache", [False, True])
-def test_unrequested_quotes_do_not_keep_empty_portfolio_rows(monkeypatch, tmp_path, from_cache):
+def test_requested_price_gaps_remain_without_unrequested_columns(monkeypatch, tmp_path, from_cache):
     monkeypatch.setattr(data, "CACHE_DIR", str(tmp_path))
     raw = pd.DataFrame({"AAPL": [100.0, None, 102.0], "EXTRA": [50.0, 51.0, 52.0]},
                        index=pd.date_range("2026-01-05", periods=3))
@@ -45,4 +45,4 @@ def test_unrequested_quotes_do_not_keep_empty_portfolio_rows(monkeypatch, tmp_pa
 
     result = data.get_prices(["AAPL"])
 
-    pd.testing.assert_frame_equal(result, raw[["AAPL"]].dropna(how="all"), check_freq=False)
+    pd.testing.assert_frame_equal(result, raw[["AAPL"]], check_freq=False)

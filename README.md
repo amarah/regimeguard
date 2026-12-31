@@ -248,6 +248,14 @@ tests use temporary Parquet files.
 - Market data is fetched through `yfinance`.
 - Risk simulation and crisis replay ignore zero-weight holdings when requesting
   and aligning prices. Crisis replay still requests SPY as its benchmark.
+- Price downloads and cache reads preserve rows where every requested quote is
+  missing. Return calculations can then skip both the missing observation and
+  the move across its gap, rather than treating a multi-day move as one day.
+  Entirely empty histories are still rejected. Dates absent from the provider's
+  index are not reconstructed, so this cannot detect every possible data gap.
+- The gap-preserving cache uses a new key version. Older files may already have
+  lost missing rows, so they are not reused or deleted; the first request fetches
+  fresh data, then the usual 12-hour cache applies.
 - Local price data is cached as Parquet for 12 hours by the package data layer.
 - Cache refreshes write to a temporary file before an atomic replacement, so
   a failed write leaves the previous cache intact. Errors still propagate;
