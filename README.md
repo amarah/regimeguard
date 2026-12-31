@@ -109,6 +109,13 @@ each ticker with unavailable data; it requires a usable spot and paired put/call
 IV quotes at a qualifying 20 to 45 day expiry. Other available results remain
 visible. These notices do not change analysis or CLI exit codes.
 
+Skew analysis tries expiries between 20 and 45 calendar days in order of
+distance from 30 days, preferring the earlier expiry on a tie. If a chain fails
+or lacks a usable put/call pair, it tries the next eligible expiry and reports
+the expiry actually used. Both quotes always come from the same chain request.
+If none qualifies, skew remains unavailable. This can require extra requests
+when the nearest chain is incomplete; it does not retry a failed request.
+
 ## Docker
 
 ```bash
