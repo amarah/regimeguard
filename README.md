@@ -179,6 +179,10 @@ shocks instead. The switch requires a boolean; strings such as `"false"`, number
 and `None` are rejected before prices are fetched to avoid selecting the wrong
 model from configuration values.
 
+See [Reading Monte Carlo risk results](docs/risk-output.md) for a Python API
+example, confidence-dependent keys, percentage and dollar units, weight
+normalization, and the current drawdown and extreme-path limitations.
+
 ### 4. Historical stress
 
 Actual portfolio weights are replayed through the configured historical crisis windows and compared with SPY. The report includes total portfolio return, maximum drawdown, SPY return, relative performance, and a simple recovery-time estimate.
