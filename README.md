@@ -150,6 +150,11 @@ and backticks remain literal rather than being parsed as Markdown, so report
 text such as `CVaR_95` does not need escaping. The CLI alert uses plain text
 for both channels.
 
+Discord alerts disable user, role, and everyone mentions through
+[`allowed_mentions`](https://docs.discord.com/developers/resources/message#allowed-mentions-object).
+Report text is preserved, but mention-like text cannot ping recipients. This
+does not disable ordinary channel notifications or change Telegram delivery.
+
 ## How the engine works
 
 ### 1. Market regime

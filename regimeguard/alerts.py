@@ -27,7 +27,9 @@ def send_discord(message: str):
     message = _validated_message(message)
     if not config.DISCORD_WEBHOOK:
         return False
-    _post("Discord", config.DISCORD_WEBHOOK, {"content": message})
+    _post("Discord", config.DISCORD_WEBHOOK, {
+        "content": message, "allowed_mentions": {"parse": []},
+    })
     return True
 
 

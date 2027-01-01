@@ -33,6 +33,19 @@ def test_success_checks_response(monkeypatch, send):
     assert post.call_args.kwargs['timeout'] == 10
 
 
+def test_discord_report_cannot_ping_mentions(monkeypatch):
+    message = 'Report: @everyone @here <@1234> <@&5678>\nCVaR_95: 2%'
+    post = Mock(return_value=Mock())
+    monkeypatch.setattr(alerts.requests, 'post', post)
+
+    assert alerts.send_discord(message) is True
+
+    assert post.call_args.kwargs['json'] == {
+        'content': message, 'allowed_mentions': {'parse': []},
+    }
+    post.assert_called_once()
+
+
 @pytest.mark.parametrize('message', [
     'CVaR_95: 12.00%',
     'Review [unconfirmed quote',
