@@ -51,7 +51,7 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
     risk = {'VaR_95': 0.1, 'CVaR_95': 0.2, 'DaR_95': 0.3, 'prob_loss': 0.4}
     monkeypatch.setattr(cli, 'monte_carlo_cvar', lambda weights: risk)
     stress = Mock(return_value=pd.DataFrame())
-    clusters = Mock(return_value=[['A', 'HEDGE']])
+    clusters = Mock(return_value=[['A', 'HEDGE'], ['FLAT']])
     monkeypatch.setattr(cli, 'run_stress_tests', stress)
     monkeypatch.setattr(cli, 'correlation_clusters', clusters)
     cli.main()
@@ -66,6 +66,9 @@ def test_json_skips_unused_analyses(monkeypatch, capsys, json_output):
     else:
         assert 'EXPOSURE CLUSTERS' in output
         assert 'A + HEDGE → ⚠️ LINKED' in output
+        assert 'FLAT → no linked peer' in output
+        assert 'constant returns have undefined correlations' in output
+        assert '✓ unique' not in output
         assert 'REDUNDANT' not in output
         assert 'Crisis replay: not available (no event has usable aligned price history).' in output
         stress.assert_called_once_with({'A': 1.0})

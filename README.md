@@ -101,6 +101,9 @@ can share a group, and groups can include indirect links through another holding
 Membership does not mean every pair exceeds the threshold or has same-direction
 exposure. Inspect the individual holdings before interpreting a group as a
 concentration warning.
+Singletons are labeled **no linked peer**, not independent or low-risk.
+They can reflect correlations below the threshold or undefined correlations
+from constant returns. A flat price history is not evidence of diversification.
 
 When no crisis window has usable aligned history, the dashboard and text CLI
 mark crisis replay as unavailable instead of showing an empty table or omitting

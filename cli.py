@@ -121,8 +121,9 @@ def run_analysis(args):
         print("\nCrisis replay: not available (no event has usable aligned price history).")
 
     print("\n🔗 EXPOSURE CLUSTERS")
+    print("   No linked peer does not prove independence; constant returns have undefined correlations.")
     for g in clusters:
-        flag = "⚠️ LINKED" if len(g) > 1 else "✓ unique"
+        flag = "⚠️ LINKED" if len(g) > 1 else "no linked peer"
         print(f"   {' + '.join(g)} → {flag}")
 
     pos_vals = dict(zip(sizes["ticker"], sizes["dollars"])) if not sizes.empty else {}

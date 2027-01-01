@@ -55,6 +55,10 @@ def test_dashboard_distinguishes_no_allocation_from_zero_risk(
     metrics = {metric.label: metric.value for metric in app.metric}
     assert metrics['Current Regime'] == 'CHOPPY'
     assert any('`A`' in item.value for item in app.markdown)
+    assert any('`A` (no linked peer)' in item.value for item in app.markdown)
+    assert not any('✅' in item.value for item in app.markdown)
+    assert any('constant returns have undefined correlations' in item.value
+               for item in app.caption)
     unavailable = [info.value for info in app.info if 'not estimated' in info.value]
     chart_types = [trace['type'] for chart in app.get('plotly_chart')
                    for trace in json.loads(chart.proto.spec)['data']]

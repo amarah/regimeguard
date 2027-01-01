@@ -130,11 +130,14 @@ st.subheader("🔗 Correlation Clusters (|ρ| ≥ 0.75)")
 st.caption(
     "Groups link strong positive or negative return correlations. "
     "Links can be indirect, so not every pair in a group meets the threshold. "
-    "A shared group does not necessarily mean same-direction exposure."
+    "A shared group does not necessarily mean same-direction exposure. "
+    "A singleton means no linked peer, not proven independence; "
+    "constant returns have undefined correlations."
 )
 for g in run_or_stop(correlation_clusters, tickers):
-    badge = "⚠️" if len(g) > 1 else "✅"
-    st.markdown(f"{badge} `{'` + `'.join(g)}`")
+    badge = "⚠️" if len(g) > 1 else "•"
+    suffix = " (no linked peer)" if len(g) == 1 else ""
+    st.markdown(f"{badge} `{'` + `'.join(g)}`{suffix}")
 
 st.divider()
 st.caption("⚠️ Educational tool — not investment advice. Backtest before trading.")
